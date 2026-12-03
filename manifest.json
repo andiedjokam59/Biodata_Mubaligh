@@ -1,9 +1,11 @@
 {
   "name": "Biodata Muballigh Tawangmangu",
   "short_name": "Muballigh",
+  "description": "Aplikasi Biodata & Penempatan Muballigh-Muballighot Daerah Tawangmangu",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#0f172a",
   "theme_color": "#0f172a",
   "icons": [
