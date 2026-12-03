@@ -1,7 +1,7 @@
 {
   "name": "Biodata Muballigh Tawangmangu",
   "short_name": "Muballigh",
-  "start_url": "./index_3.html",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#0f172a",
