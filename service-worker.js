@@ -1,4 +1,4 @@
-const CACHE_NAME = 'muballigh-v1'; // <-- Ubah versi ini setiap ada update baru!
+const CACHE_NAME = 'muballigh-v2'; // <-- Ubah versi ini setiap ada update baru!
 const ASSETS_TO_CACHE = [
   './',
   './index.html',

@@ -23,6 +23,35 @@
     
     <!-- PWA Manifest File Reference -->
     <link rel="manifest" href="manifest.json">
+	
+	<script>
+        (function initPreciseAppIcons() {
+            const img = new Image();
+            img.crossOrigin = 'anonymous';
+            img.onload = function () {
+                // Ikon presisi untuk iOS Apple Touch Icon (dengan padding aman & latar gelap solid)
+                const iosCanvas = document.createElement('canvas');
+                iosCanvas.width = 180;
+                iosCanvas.height = 180;
+                const iosCtx = iosCanvas.getContext('2d');
+                iosCtx.fillStyle = '#0f172a';
+                iosCtx.fillRect(0, 0, 180, 180);
+                iosCtx.imageSmoothingEnabled = true;
+                iosCtx.imageSmoothingQuality = 'high';
+
+                const pad = 22;
+                const avail = 180 - pad * 2;
+                const ratio = Math.min(avail / img.naturalWidth, avail / img.naturalHeight);
+                const drawW = img.naturalWidth * ratio;
+                const drawH = img.naturalHeight * ratio;
+                iosCtx.drawImage(img, (180 - drawW) / 2, (180 - drawH) / 2, drawW, drawH);
+
+                const appleLink = document.querySelector('link[rel="apple-touch-icon"]');
+                if (appleLink) appleLink.href = iosCanvas.toDataURL('image/png');
+            };
+            img.src = 'logo insan qurany.png';
+        })();
+    </script>
 
     <!-- Tailwind CSS & Font Inter -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -104,6 +133,29 @@
             padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
             padding-left: env(safe-area-inset-left);
             padding-right: env(safe-area-inset-right);
+        }
+		
+		.crop-stage-3x4 {
+            position: relative;
+            width: 240px;
+            height: 320px;
+            margin: 0 auto;
+            overflow: hidden;
+            border-radius: 1rem;
+            background: #020617;
+            border: 2px solid rgba(14, 165, 233, 0.75);
+            touch-action: none;
+            user-select: none;
+        }
+
+        .crop-grid-3x4 {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background-image:
+                linear-gradient(to right, rgba(255, 255, 255, 0.25) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.25) 1px, transparent 1px);
+            background-size: 33.333% 33.333%;
         }
     </style>
 </head>
@@ -241,7 +293,7 @@
 
                 </div>
 
-                <!-- SEBARAN MUBALLIGH PER DESA (NILAI TAMBAH AREA KOSONG) -->
+                <!-- SEBARAN MUBALLIGH PER DESA -->
                 <div class="dark:bg-slate-900/60 bg-white/60 backdrop-blur-xl dark:border-slate-700/50 border-white/60 border rounded-[2rem] p-4 space-y-3 shadow-xl">
                     <div class="flex justify-between items-center border-b dark:border-slate-800 border-slate-200/60 pb-2">
                         <h3 class="text-xs font-bold text-sky-500 uppercase tracking-wider flex items-center gap-1.5">
@@ -255,7 +307,7 @@
                     </div>
                 </div>
 
-                <!-- AKTIVITAS / PERSONIL RECENT (NILAI TAMBAH AREA KOSONG) -->
+                <!-- AKTIVITAS / PERSONIL RECENT -->
                 <div class="dark:bg-slate-900/60 bg-white/60 backdrop-blur-xl dark:border-slate-700/50 border-white/60 border rounded-[2rem] p-4 space-y-3 shadow-xl">
                     <div class="flex justify-between items-center border-b dark:border-slate-800 border-slate-200/60 pb-2">
                         <h3 class="text-xs font-bold text-sky-500 uppercase tracking-wider flex items-center gap-1.5">
@@ -522,7 +574,7 @@
                                 </button>
                             </div>
 
-                            <input type="file" id="foto_input" accept="image/*" capture="environment" onchange="previewSelectedFotoInput(this)" class="w-full dark:bg-slate-950/80 bg-white dark:border-slate-800 border-slate-300 border rounded-xl p-2 text-slate-500">
+                            <input type="file" id="foto_input" accept="image/*" onchange="previewSelectedFotoInput(this)" class="w-full dark:bg-slate-950/80 bg-white dark:border-slate-800 border-slate-300 border rounded-xl p-2 text-slate-500">
 
                             <div id="fotoPreviewBox" class="hidden pt-1 flex items-center gap-3">
                                 <img id="fotoPreviewImg" src="" alt="Preview Foto" class="w-14 h-20 object-cover rounded-xl border border-slate-300 dark:border-slate-700 shrink-0">
@@ -734,6 +786,19 @@
         let selectedFormDesa = "";
         let selectedFormKelompok = "";
 
+        let selectedExpDesa = "";
+        let selectedExpKelompok = "";
+        let selectedExpCols = [
+            "status_tugas",
+            "nomor_induk",
+            "nama_lengkap",
+            "penempatan_kelompok",
+            "tanggal_mulai_tugas",
+            "tanggal_selesai_tugas",
+            "daerah_asal",
+            "no_telp_orang_tua"
+        ];
+
         let selectedAlamatProvinsi = { id: "", name: "" };
         let selectedAlamatKabupaten = { id: "", name: "" };
         let selectedAlamatKecamatan = { id: "", name: "" };
@@ -882,7 +947,7 @@
             }
         };
 
-        window.addEventListener('popstate', (e) => {
+        window.addEventListener('popstate', () => {
             if (isBackProcessing) {
                 isBackProcessing = false;
                 return;
@@ -965,11 +1030,21 @@
 
         window.fetchBiodata = async function() {
             showSplashScreen();
+            const splashSafetyTimer = setTimeout(() => {
+                hideSplashScreen();
+            }, 5000);
+
             try {
-                const { data, error } = await supabase
+                const queryPromise = supabase
                     .from('muballigh_biodata')
                     .select('*')
                     .order('created_at', { ascending: false });
+
+                const timeoutPromise = new Promise((_, reject) =>
+                    setTimeout(() => reject(new Error('Koneksi ke server terlalu lama (timeout).')), 8000)
+                );
+
+                const { data, error } = await Promise.race([queryPromise, timeoutPromise]);
 
                 if (error) throw error;
 
@@ -982,7 +1057,8 @@
                 console.error(err);
                 showModal({ type: 'error', title: 'Gagal Memuat', message: err.message });
             } finally {
-                setTimeout(hideSplashScreen, 600);
+                clearTimeout(splashSafetyTimer);
+                setTimeout(hideSplashScreen, 300);
             }
         };
 
@@ -1618,392 +1694,501 @@
         document.getElementById('searchInput').addEventListener('input', applyFilter);
 
 		async function loadProvincesList() {
-					if (wilayahCache.provinces.length > 10 && wilayahCache._apiLoaded) return wilayahCache.provinces;
-					try {
-						const res = await fetch('https://www.emsifa.com/api-wilayah-indonesia/api/provinces.json');
-						if (!res.ok) throw new Error('API Provinsi gagal');
-						const list = await res.json();
-						if (Array.isArray(list) && list.length > 0) {
-							wilayahCache.provinces = list.sort((a, b) => a.name.localeCompare(b.name, 'id'));
-							wilayahCache._apiLoaded = true;
-						}
-					} catch (e) {
-						console.warn('Menggunakan daftar provinsi bawaan:', e.message);
-					}
-					return wilayahCache.provinces;
+			if (wilayahCache.provinces.length > 10 && wilayahCache._apiLoaded) return wilayahCache.provinces;
+			try {
+				const res = await fetch('https://www.emsifa.com/api-wilayah-indonesia/api/provinces.json');
+				if (!res.ok) throw new Error('API Provinsi gagal');
+				const list = await res.json();
+				if (Array.isArray(list) && list.length > 0) {
+					wilayahCache.provinces = list.sort((a, b) => a.name.localeCompare(b.name, 'id'));
+					wilayahCache._apiLoaded = true;
 				}
+			} catch (e) {
+				console.warn('Menggunakan daftar provinsi bawaan:', e.message);
+			}
+			return wilayahCache.provinces;
+		}
 
-				async function loadRegenciesList(provId) {
-					if (!provId) return [];
-					if (wilayahCache.regencies[provId]) return wilayahCache.regencies[provId];
-					try {
-						const res = await fetch(`https://www.emsifa.com/api-wilayah-indonesia/api/regencies/${provId}.json`);
-						if (!res.ok) throw new Error('API Kabupaten gagal');
-						const list = await res.json();
-						if (Array.isArray(list)) {
-							wilayahCache.regencies[provId] = list.sort((a, b) => a.name.localeCompare(b.name, 'id'));
-							return wilayahCache.regencies[provId];
-						}
-					} catch (e) {
-						console.warn('Gagal memuat kabupaten/kota:', e.message);
-					}
-					return [];
+		async function loadRegenciesList(provId) {
+			if (!provId) return [];
+			if (wilayahCache.regencies[provId]) return wilayahCache.regencies[provId];
+			try {
+				const res = await fetch(`https://www.emsifa.com/api-wilayah-indonesia/api/regencies/${provId}.json`);
+				if (!res.ok) throw new Error('API Kabupaten gagal');
+				const list = await res.json();
+				if (Array.isArray(list)) {
+					wilayahCache.regencies[provId] = list.sort((a, b) => a.name.localeCompare(b.name, 'id'));
+					return wilayahCache.regencies[provId];
 				}
+			} catch (e) {
+				console.warn('Gagal memuat kabupaten/kota:', e.message);
+			}
+			return [];
+		}
 
-				async function loadDistrictsList(regId) {
-					if (!regId) return [];
-					if (wilayahCache.districts[regId]) return wilayahCache.districts[regId];
-					try {
-						const res = await fetch(`https://www.emsifa.com/api-wilayah-indonesia/api/districts/${regId}.json`);
-						if (!res.ok) throw new Error('API Kecamatan gagal');
-						const list = await res.json();
-						if (Array.isArray(list)) {
-							wilayahCache.districts[regId] = list.sort((a, b) => a.name.localeCompare(b.name, 'id'));
-							return wilayahCache.districts[regId];
-						}
-					} catch (e) {
-						console.warn('Gagal memuat kecamatan:', e.message);
-					}
-					return [];
+		async function loadDistrictsList(regId) {
+			if (!regId) return [];
+			if (wilayahCache.districts[regId]) return wilayahCache.districts[regId];
+			try {
+				const res = await fetch(`https://www.emsifa.com/api-wilayah-indonesia/api/districts/${regId}.json`);
+				if (!res.ok) throw new Error('API Kecamatan gagal');
+				const list = await res.json();
+				if (Array.isArray(list)) {
+					wilayahCache.districts[regId] = list.sort((a, b) => a.name.localeCompare(b.name, 'id'));
+					return wilayahCache.districts[regId];
 				}
+			} catch (e) {
+				console.warn('Gagal memuat kecamatan:', e.message);
+			}
+			return [];
+		}
 
-				async function loadVillagesList(distId) {
-					if (!distId) return [];
-					if (wilayahCache.villages[distId]) return wilayahCache.villages[distId];
-					try {
-						const res = await fetch(`https://www.emsifa.com/api-wilayah-indonesia/api/villages/${distId}.json`);
-						if (!res.ok) throw new Error('API Desa gagal');
-						const list = await res.json();
-						if (Array.isArray(list)) {
-							wilayahCache.villages[distId] = list.sort((a, b) => a.name.localeCompare(b.name, 'id'));
-							return wilayahCache.villages[distId];
-						}
-					} catch (e) {
-						console.warn('Gagal memuat desa/kelurahan:', e.message);
-					}
-					return [];
+		async function loadVillagesList(distId) {
+			if (!distId) return [];
+			if (wilayahCache.villages[distId]) return wilayahCache.villages[distId];
+			try {
+				const res = await fetch(`https://www.emsifa.com/api-wilayah-indonesia/api/villages/${distId}.json`);
+				if (!res.ok) throw new Error('API Desa gagal');
+				const list = await res.json();
+				if (Array.isArray(list)) {
+					wilayahCache.villages[distId] = list.sort((a, b) => a.name.localeCompare(b.name, 'id'));
+					return wilayahCache.villages[distId];
 				}
+			} catch (e) {
+				console.warn('Gagal memuat desa/kelurahan:', e.message);
+			}
+			return [];
+		}
 
-				function renderSearchableRegionModal(modalId, title, items, onSelectFnName, selectedName = '') {
-					const safeItems = JSON.stringify(items).replace(/"/g, '&quot;');
-					const html = `
-						<div class="space-y-3" data-region-items="${safeItems}" data-select-fn="${onSelectFnName}" data-selected="${selectedName.replace(/"/g, '&quot;')}">
-							<div class="flex justify-between items-center border-b dark:border-slate-800 border-slate-200 pb-2">
-								<h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">${title}</h3>
-								<button onclick="closeCurrentActivity()" class="text-slate-400 hover:text-slate-200 text-sm font-bold px-2 py-1">✕</button>
-							</div>
-							<input type="text" placeholder="Ketik untuk mencari..." oninput="filterRegionModalList(this)" class="w-full dark:bg-slate-950 bg-slate-100 border dark:border-slate-800 border-slate-300 rounded-xl p-2 text-xs outline-none focus:border-sky-500">
-							<div class="region-list-container space-y-1 max-h-[50vh] overflow-y-auto pr-1"></div>
+		function renderSearchableRegionModal(modalId, title, items, onSelectFnName, selectedName = '') {
+			const safeItems = JSON.stringify(items).replace(/"/g, '&quot;');
+			const html = `
+				<div class="space-y-3" data-region-items="${safeItems}" data-select-fn="${onSelectFnName}" data-selected="${selectedName.replace(/"/g, '&quot;')}">
+					<div class="flex justify-between items-center border-b dark:border-slate-800 border-slate-200 pb-2">
+						<h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">${title}</h3>
+						<button onclick="closeCurrentActivity()" class="text-slate-400 hover:text-slate-200 text-sm font-bold px-2 py-1">✕</button>
+					</div>
+					<input type="text" placeholder="Ketik untuk mencari..." oninput="filterRegionModalList(this)" class="w-full dark:bg-slate-950 bg-slate-100 border dark:border-slate-800 border-slate-300 rounded-xl p-2 text-xs outline-none focus:border-sky-500">
+					<div class="region-list-container space-y-1 max-h-[50vh] overflow-y-auto pr-1"></div>
+				</div>
+			`;
+			pushModalInstance(modalId, html);
+			setTimeout(() => {
+				const modalEl = document.getElementById(modalId);
+				const inputEl = modalEl ? modalEl.querySelector('input') : null;
+				if (inputEl) filterRegionModalList(inputEl);
+			}, 0);
+		}
+
+		window.filterRegionModalList = (inputEl) => {
+			const wrapper = inputEl.closest('[data-region-items]');
+			if (!wrapper) return;
+			const kw = (inputEl.value || '').toLowerCase().trim();
+			const items = JSON.parse(wrapper.getAttribute('data-region-items') || '[]');
+			const fnName = wrapper.getAttribute('data-select-fn');
+			const selectedName = wrapper.getAttribute('data-selected') || '';
+			const container = wrapper.querySelector('.region-list-container');
+			if (!container) return;
+
+			const filtered = items.filter(it => (it.name || it).toLowerCase().includes(kw));
+			if (filtered.length === 0) {
+				container.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Tidak ada pilihan cocok.</p>`;
+				return;
+			}
+
+			container.innerHTML = filtered.map(it => {
+				const id = typeof it === 'string' ? it : (it.id || it.name);
+				const name = typeof it === 'string' ? it : toTitleCase(it.name);
+				const escapedId = String(id).replace(/'/g, "\\'");
+				const escapedName = String(name).replace(/'/g, "\\'");
+				const active = selectedName.toLowerCase() === name.toLowerCase();
+				return `
+					<button type="button" onclick="${fnName}('${escapedId}', '${escapedName}')" class="w-full text-left p-2.5 rounded-xl text-xs font-medium hover:bg-sky-500/10 hover:text-sky-500 ${active ? 'bg-sky-500/15 text-sky-500 font-bold' : ''}">
+						${name}
+					</button>
+				`;
+			}).join('');
+		};
+
+		window.openFormJenisKelaminModal = () => {
+			const html = `
+				<div class="space-y-3">
+					<h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 border-b dark:border-slate-800 border-slate-200 pb-2">Pilih Jenis Kelamin</h3>
+					<div class="space-y-1.5">
+						<button type="button" onclick="selectFormJenisKelamin('Laki-laki')" class="w-full text-left p-2.5 rounded-xl text-xs font-medium hover:bg-sky-500/10 hover:text-sky-500 ${selectedFormJenisKelamin === 'Laki-laki' ? 'bg-sky-500/15 text-sky-500 font-bold' : ''}">Laki-laki</button>
+						<button type="button" onclick="selectFormJenisKelamin('Perempuan')" class="w-full text-left p-2.5 rounded-xl text-xs font-medium hover:bg-sky-500/10 hover:text-sky-500 ${selectedFormJenisKelamin === 'Perempuan' ? 'bg-sky-500/15 text-sky-500 font-bold' : ''}">Perempuan</button>
+					</div>
+				</div>
+			`;
+			pushModalInstance('modal-form-jk', html);
+		};
+
+		window.selectFormJenisKelamin = (val) => {
+			selectedFormJenisKelamin = val;
+			document.getElementById('btnFormJenisKelaminLabel').querySelector('span').textContent = val;
+			closeCurrentActivity();
+		};
+
+		window.openAlamatProvinsiModal = async () => {
+			const provs = await loadProvincesList();
+			renderSearchableRegionModal('modal-alamat-provinsi', 'Pilih Provinsi', provs, 'selectAlamatProvinsi', selectedAlamatProvinsi.name);
+		};
+
+		window.selectAlamatProvinsi = (id, name) => {
+			selectedAlamatProvinsi = { id, name };
+			selectedAlamatKabupaten = { id: '', name: '' };
+			selectedAlamatKecamatan = { id: '', name: '' };
+			selectedAlamatDesa = { id: '', name: '' };
+
+			document.getElementById('btnAlamatProvinsiLabel').querySelector('span').textContent = name;
+			document.getElementById('btnAlamatKabupatenLabel').querySelector('span').textContent = '-- Pilih Kabupaten / Kota --';
+			document.getElementById('btnAlamatKecamatanLabel').querySelector('span').textContent = '-- Pilih Kabupaten/Kota Terlebih Dahulu --';
+			document.getElementById('btnAlamatDesaLabel').querySelector('span').textContent = '-- Pilih Kecamatan Terlebih Dahulu --';
+			closeCurrentActivity();
+		};
+
+		window.openAlamatKabupatenModal = async () => {
+			if (!selectedAlamatProvinsi.id) {
+				return showModal({ type: 'error', title: 'Pilih Provinsi', message: 'Silakan pilih Provinsi terlebih dahulu.' });
+			}
+			const regs = await loadRegenciesList(selectedAlamatProvinsi.id);
+			renderSearchableRegionModal('modal-alamat-kabupaten', `Kab/Kota (${selectedAlamatProvinsi.name})`, regs, 'selectAlamatKabupaten', selectedAlamatKabupaten.name);
+		};
+
+		window.selectAlamatKabupaten = (id, name) => {
+			selectedAlamatKabupaten = { id, name };
+			selectedAlamatKecamatan = { id: '', name: '' };
+			selectedAlamatDesa = { id: '', name: '' };
+
+			document.getElementById('btnAlamatKabupatenLabel').querySelector('span').textContent = name;
+			document.getElementById('btnAlamatKecamatanLabel').querySelector('span').textContent = '-- Pilih Kecamatan --';
+			document.getElementById('btnAlamatDesaLabel').querySelector('span').textContent = '-- Pilih Kecamatan Terlebih Dahulu --';
+			closeCurrentActivity();
+		};
+
+		window.openAlamatKecamatanModal = async () => {
+			if (!selectedAlamatKabupaten.id) {
+				return showModal({ type: 'error', title: 'Pilih Kabupaten/Kota', message: 'Silakan pilih Kabupaten/Kota terlebih dahulu.' });
+			}
+			const dists = await loadDistrictsList(selectedAlamatKabupaten.id);
+			renderSearchableRegionModal('modal-alamat-kecamatan', `Kecamatan (${selectedAlamatKabupaten.name})`, dists, 'selectAlamatKecamatan', selectedAlamatKecamatan.name);
+		};
+
+		window.selectAlamatKecamatan = (id, name) => {
+			selectedAlamatKecamatan = { id, name };
+			selectedAlamatDesa = { id: '', name: '' };
+
+			document.getElementById('btnAlamatKecamatanLabel').querySelector('span').textContent = name;
+			document.getElementById('btnAlamatDesaLabel').querySelector('span').textContent = '-- Pilih Desa / Kelurahan --';
+			closeCurrentActivity();
+		};
+
+		window.openAlamatDesaModal = async () => {
+			if (!selectedAlamatKecamatan.id) {
+				return showModal({ type: 'error', title: 'Pilih Kecamatan', message: 'Silakan pilih Kecamatan terlebih dahulu.' });
+			}
+			const vills = await loadVillagesList(selectedAlamatKecamatan.id);
+			renderSearchableRegionModal('modal-alamat-desa', `Desa/Kelurahan (${selectedAlamatKecamatan.name})`, vills, 'selectAlamatDesa', selectedAlamatDesa.name);
+		};
+
+		window.selectAlamatDesa = (id, name) => {
+			selectedAlamatDesa = { id, name };
+			document.getElementById('btnAlamatDesaLabel').querySelector('span').textContent = name;
+			closeCurrentActivity();
+		};
+
+		let cropState = {
+			img: null,
+			fileName: 'foto_3x4.jpg',
+			scale: 1,
+			minScale: 1,
+			offsetX: 0,
+			offsetY: 0,
+			dragging: false,
+			startX: 0,
+			startY: 0,
+			stageW: 240,
+			stageH: 320
+		};
+
+		function clampCropOffsets() {
+			if (!cropState.img) return;
+			const scaledW = cropState.img.naturalWidth * cropState.scale;
+			const scaledH = cropState.img.naturalHeight * cropState.scale;
+
+			const maxOffsetX = Math.max(0, (scaledW - cropState.stageW) / 2);
+			const maxOffsetY = Math.max(0, (scaledH - cropState.stageH) / 2);
+
+			cropState.offsetX = Math.max(-maxOffsetX, Math.min(maxOffsetX, cropState.offsetX));
+			cropState.offsetY = Math.max(-maxOffsetY, Math.min(maxOffsetY, cropState.offsetY));
+		}
+
+		function renderCropCanvas() {
+			const canvas = document.getElementById('crop3x4Canvas');
+			if (!canvas || !cropState.img) return;
+			clampCropOffsets();
+
+			const ctx = canvas.getContext('2d');
+			ctx.clearRect(0, 0, cropState.stageW, cropState.stageH);
+			ctx.fillStyle = '#020617';
+			ctx.fillRect(0, 0, cropState.stageW, cropState.stageH);
+
+			const drawW = cropState.img.naturalWidth * cropState.scale;
+			const drawH = cropState.img.naturalHeight * cropState.scale;
+			const drawX = (cropState.stageW - drawW) / 2 + cropState.offsetX;
+			const drawY = (cropState.stageH - drawH) / 2 + cropState.offsetY;
+
+			ctx.imageSmoothingEnabled = true;
+			ctx.imageSmoothingQuality = 'high';
+			ctx.drawImage(cropState.img, drawX, drawY, drawW, drawH);
+		}
+
+		window.updateCropZoom = (val) => {
+			const zoomFactor = parseFloat(val) || 1;
+			cropState.scale = cropState.minScale * zoomFactor;
+			renderCropCanvas();
+		};
+
+		window.resetCropPosition = () => {
+			cropState.scale = cropState.minScale;
+			cropState.offsetX = 0;
+			cropState.offsetY = 0;
+			const slider = document.getElementById('cropZoomRange');
+			if (slider) slider.value = '1';
+			renderCropCanvas();
+		};
+
+		window.applyManualCrop3x4 = () => {
+			if (!cropState.img) return;
+
+			const outW = 600;
+			const outH = 800; // Rasio presisi 3:4
+			const ratioScale = outW / cropState.stageW;
+
+			const outCanvas = document.createElement('canvas');
+			outCanvas.width = outW;
+			outCanvas.height = outH;
+			const ctx = outCanvas.getContext('2d');
+			ctx.imageSmoothingEnabled = true;
+			ctx.imageSmoothingQuality = 'high';
+
+			const drawW = cropState.img.naturalWidth * cropState.scale * ratioScale;
+			const drawH = cropState.img.naturalHeight * cropState.scale * ratioScale;
+			const drawX = (outW - drawW) / 2 + cropState.offsetX * ratioScale;
+			const drawY = (outH - drawH) / 2 + cropState.offsetY * ratioScale;
+
+			ctx.drawImage(cropState.img, drawX, drawY, drawW, drawH);
+
+			outCanvas.toBlob((blob) => {
+				if (!blob) return;
+				const baseName = cropState.fileName.replace(/\.[^/.]+$/, '');
+				const croppedFile = new File([blob], `${baseName}_3x4.jpg`, { type: 'image/jpeg' });
+				croppedFile.datasetCropped = 'true';
+
+				const dt = new DataTransfer();
+				dt.items.add(croppedFile);
+				const fileInput = document.getElementById('foto_input');
+				fileInput.files = dt.files;
+
+				const box = document.getElementById('fotoPreviewBox');
+				const img = document.getElementById('fotoPreviewImg');
+				const nameEl = document.getElementById('fotoPreviewName');
+
+				if (img.dataset.objectUrl) {
+					URL.revokeObjectURL(img.dataset.objectUrl);
+				}
+				const objectUrl = URL.createObjectURL(croppedFile);
+				img.dataset.objectUrl = objectUrl;
+				img.src = objectUrl;
+				nameEl.textContent = `${croppedFile.name} (3:4 Manual)`;
+				box.classList.remove('hidden');
+
+				closeCurrentActivity();
+			}, 'image/jpeg', 0.92);
+		};
+
+		function openManualCropModal(file) {
+			const objectUrl = URL.createObjectURL(file);
+			const img = new Image();
+			img.onload = () => {
+				const stageW = 240;
+				const stageH = 320;
+				const coverScale = Math.max(stageW / img.naturalWidth, stageH / img.naturalHeight);
+
+				cropState = {
+					img,
+					fileName: file.name || `foto_${Date.now()}.jpg`,
+					scale: coverScale,
+					minScale: coverScale,
+					offsetX: 0,
+					offsetY: 0,
+					dragging: false,
+					startX: 0,
+					startY: 0,
+					stageW,
+					stageH
+				};
+
+				const html = `
+					<div class="space-y-3">
+						<div class="flex justify-between items-center border-b dark:border-slate-800 border-slate-200 pb-2">
+							<h3 class="text-xs font-bold uppercase tracking-wider text-sky-500">Sesuaikan Crop Foto 3:4</h3>
+							<button type="button" onclick="closeCurrentActivity()" class="text-slate-400 hover:text-slate-200 text-sm font-bold px-2 py-1">✕</button>
 						</div>
-					`;
-					pushModalInstance(modalId, html);
-					setTimeout(() => {
-						const modalEl = document.getElementById(modalId);
-						const inputEl = modalEl ? modalEl.querySelector('input') : null;
-						if (inputEl) filterRegionModalList(inputEl);
-					}, 0);
-				}
 
-				window.filterRegionModalList = (inputEl) => {
-					const wrapper = inputEl.closest('[data-region-items]');
-					if (!wrapper) return;
-					const kw = (inputEl.value || '').toLowerCase().trim();
-					const items = JSON.parse(wrapper.getAttribute('data-region-items') || '[]');
-					const fnName = wrapper.getAttribute('data-select-fn');
-					const selectedName = wrapper.getAttribute('data-selected') || '';
-					const container = wrapper.querySelector('.region-list-container');
-					if (!container) return;
+						<p class="text-[11px] dark:text-slate-400 text-slate-500 text-center">Geser foto untuk mengatur posisi & gunakan slider untuk memperbesar/memperkecil.</p>
 
-					const filtered = items.filter(it => (it.name || it).toLowerCase().includes(kw));
-					if (filtered.length === 0) {
-						container.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Tidak ada pilihan cocok.</p>`;
-						return;
-					}
-
-					container.innerHTML = filtered.map(it => {
-						const id = typeof it === 'string' ? it : (it.id || it.name);
-						const name = typeof it === 'string' ? it : toTitleCase(it.name);
-						const escapedId = String(id).replace(/'/g, "\\'");
-						const escapedName = String(name).replace(/'/g, "\\'");
-						const active = selectedName.toLowerCase() === name.toLowerCase();
-						return `
-							<button type="button" onclick="${fnName}('${escapedId}', '${escapedName}')" class="w-full text-left p-2.5 rounded-xl text-xs font-medium hover:bg-sky-500/10 hover:text-sky-500 ${active ? 'bg-sky-500/15 text-sky-500 font-bold' : ''}">
-								${name}
-							</button>
-						`;
-					}).join('');
-				};
-
-				window.openFormJenisKelaminModal = () => {
-					const html = `
-						<div class="space-y-3">
-							<h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 border-b dark:border-slate-800 border-slate-200 pb-2">Pilih Jenis Kelamin</h3>
-							<div class="space-y-1.5">
-								<button type="button" onclick="selectFormJenisKelamin('Laki-laki')" class="w-full text-left p-2.5 rounded-xl text-xs font-medium hover:bg-sky-500/10 hover:text-sky-500 ${selectedFormJenisKelamin === 'Laki-laki' ? 'bg-sky-500/15 text-sky-500 font-bold' : ''}">Laki-laki</button>
-								<button type="button" onclick="selectFormJenisKelamin('Perempuan')" class="w-full text-left p-2.5 rounded-xl text-xs font-medium hover:bg-sky-500/10 hover:text-sky-500 ${selectedFormJenisKelamin === 'Perempuan' ? 'bg-sky-500/15 text-sky-500 font-bold' : ''}">Perempuan</button>
-							</div>
+						<div class="crop-stage-3x4" id="cropStage3x4">
+							<canvas id="crop3x4Canvas" width="240" height="320" class="w-full h-full block"></canvas>
+							<div class="crop-grid-3x4"></div>
 						</div>
-					`;
-					pushModalInstance('modal-form-jk', html);
-				};
 
-				window.selectFormJenisKelamin = (val) => {
-					selectedFormJenisKelamin = val;
-					document.getElementById('btnFormJenisKelaminLabel').querySelector('span').textContent = val;
-					closeCurrentActivity();
-				};
-
-				window.openAlamatProvinsiModal = async () => {
-					const provs = await loadProvincesList();
-					renderSearchableRegionModal('modal-alamat-provinsi', 'Pilih Provinsi', provs, 'selectAlamatProvinsi', selectedAlamatProvinsi.name);
-				};
-
-				window.selectAlamatProvinsi = (id, name) => {
-					selectedAlamatProvinsi = { id, name };
-					selectedAlamatKabupaten = { id: '', name: '' };
-					selectedAlamatKecamatan = { id: '', name: '' };
-					selectedAlamatDesa = { id: '', name: '' };
-
-					document.getElementById('btnAlamatProvinsiLabel').querySelector('span').textContent = name;
-					document.getElementById('btnAlamatKabupatenLabel').querySelector('span').textContent = '-- Pilih Kabupaten / Kota --';
-					document.getElementById('btnAlamatKecamatanLabel').querySelector('span').textContent = '-- Pilih Kabupaten/Kota Terlebih Dahulu --';
-					document.getElementById('btnAlamatDesaLabel').querySelector('span').textContent = '-- Pilih Kecamatan Terlebih Dahulu --';
-					closeCurrentActivity();
-				};
-
-				window.openAlamatKabupatenModal = async () => {
-					if (!selectedAlamatProvinsi.id) {
-						return showModal({ type: 'error', title: 'Pilih Provinsi', message: 'Silakan pilih Provinsi terlebih dahulu.' });
-					}
-					const regs = await loadRegenciesList(selectedAlamatProvinsi.id);
-					renderSearchableRegionModal('modal-alamat-kabupaten', `Kab/Kota (${selectedAlamatProvinsi.name})`, regs, 'selectAlamatKabupaten', selectedAlamatKabupaten.name);
-				};
-
-				window.selectAlamatKabupaten = (id, name) => {
-					selectedAlamatKabupaten = { id, name };
-					selectedAlamatKecamatan = { id: '', name: '' };
-					selectedAlamatDesa = { id: '', name: '' };
-
-					document.getElementById('btnAlamatKabupatenLabel').querySelector('span').textContent = name;
-					document.getElementById('btnAlamatKecamatanLabel').querySelector('span').textContent = '-- Pilih Kecamatan --';
-					document.getElementById('btnAlamatDesaLabel').querySelector('span').textContent = '-- Pilih Kecamatan Terlebih Dahulu --';
-					closeCurrentActivity();
-				};
-
-				window.openAlamatKecamatanModal = async () => {
-					if (!selectedAlamatKabupaten.id) {
-						return showModal({ type: 'error', title: 'Pilih Kabupaten/Kota', message: 'Silakan pilih Kabupaten/Kota terlebih dahulu.' });
-					}
-					const dists = await loadDistrictsList(selectedAlamatKabupaten.id);
-					renderSearchableRegionModal('modal-alamat-kecamatan', `Kecamatan (${selectedAlamatKabupaten.name})`, dists, 'selectAlamatKecamatan', selectedAlamatKecamatan.name);
-				};
-
-				window.selectAlamatKecamatan = (id, name) => {
-					selectedAlamatKecamatan = { id, name };
-					selectedAlamatDesa = { id: '', name: '' };
-
-					document.getElementById('btnAlamatKecamatanLabel').querySelector('span').textContent = name;
-					document.getElementById('btnAlamatDesaLabel').querySelector('span').textContent = '-- Pilih Desa / Kelurahan --';
-					closeCurrentActivity();
-				};
-
-				window.openAlamatDesaModal = async () => {
-					if (!selectedAlamatKecamatan.id) {
-						return showModal({ type: 'error', title: 'Pilih Kecamatan', message: 'Silakan pilih Kecamatan terlebih dahulu.' });
-					}
-					const vills = await loadVillagesList(selectedAlamatKecamatan.id);
-					renderSearchableRegionModal('modal-alamat-desa', `Desa/Kelurahan (${selectedAlamatKecamatan.name})`, vills, 'selectAlamatDesa', selectedAlamatDesa.name);
-				};
-
-				window.selectAlamatDesa = (id, name) => {
-					selectedAlamatDesa = { id, name };
-					document.getElementById('btnAlamatDesaLabel').querySelector('span').textContent = name;
-					closeCurrentActivity();
-				};
-
-				async function cropImageFileTo3x4(file, targetWidth = 600) {
-					const targetHeight = Math.round((targetWidth * 4) / 3); // 3:4 -> 600x800
-					const bitmap = await createImageBitmap(file);
-
-					try {
-						const srcW = bitmap.width;
-						const srcH = bitmap.height;
-						const targetRatio = 3 / 4;
-						const srcRatio = srcW / srcH;
-
-						let cropW = srcW;
-						let cropH = srcH;
-						let offsetX = 0;
-						let offsetY = 0;
-
-						if (srcRatio > targetRatio) {
-							// Foto terlalu lebar -> potong kiri-kanan ke tengah
-							cropW = Math.round(srcH * targetRatio);
-							offsetX = Math.round((srcW - cropW) / 2);
-						} else if (srcRatio < targetRatio) {
-							// Foto terlalu tinggi -> potong atas-bawah ke tengah
-							cropH = Math.round(srcW / targetRatio);
-							offsetY = Math.round((srcH - cropH) / 2);
-						}
-
-						const canvas = document.createElement('canvas');
-						canvas.width = targetWidth;
-						canvas.height = targetHeight;
-						const ctx = canvas.getContext('2d');
-						ctx.imageSmoothingEnabled = true;
-						ctx.imageSmoothingQuality = 'high';
-
-						ctx.drawImage(bitmap, offsetX, offsetY, cropW, cropH, 0, 0, targetWidth, targetHeight);
-
-						const blob = await new Promise((resolve) => {
-							canvas.toBlob(resolve, 'image/jpeg', 0.9);
-						});
-
-						if (!blob) return file;
-						const baseName = (file.name || `foto_${Date.now()}`).replace(/\.[^/.]+$/, '');
-						return new File([blob], `${baseName}_3x4.jpg`, { type: 'image/jpeg' });
-					} finally {
-						if (typeof bitmap.close === 'function') bitmap.close();
-					}
-				}
-
-				window.previewSelectedFotoInput = async (inputEl) => {
-					const file = inputEl.files && inputEl.files[0];
-					const box = document.getElementById('fotoPreviewBox');
-					const img = document.getElementById('fotoPreviewImg');
-					const nameEl = document.getElementById('fotoPreviewName');
-
-					if (!file) {
-						box.classList.add('hidden');
-						img.src = '';
-						return;
-					}
-
-					if (file.name && file.name.endsWith('_3x4.jpg')) {
-						const url = URL.createObjectURL(file);
-						img.src = url;
-						nameEl.textContent = `${file.name} (3:4)`;
-						box.classList.remove('hidden');
-						return;
-					}
-
-					try {
-						const croppedFile = await cropImageFileTo3x4(file, 600);
-						const dt = new DataTransfer();
-						dt.items.add(croppedFile);
-						inputEl.files = dt.files;
-
-						const url = URL.createObjectURL(croppedFile);
-						img.src = url;
-						nameEl.textContent = `${croppedFile.name} (3:4)`;
-						box.classList.remove('hidden');
-					} catch (err) {
-						console.warn('Gagal memotong foto ke 3:4, memakai file asli:', err.message);
-						const url = URL.createObjectURL(file);
-						img.src = url;
-						nameEl.textContent = file.name || 'Foto terpilih';
-						box.classList.remove('hidden');
-					}
-				};
-
-				window.clearSelectedFoto = () => {
-					document.getElementById('foto_input').value = '';
-					document.getElementById('fotoPreviewBox').classList.add('hidden');
-					document.getElementById('fotoPreviewImg').src = '';
-				};
-				
-				window.capturePhotoFromCamera = async () => {
-					const videoEl = document.getElementById('cameraLiveVideo');
-					if (!videoEl || !videoEl.videoWidth) return;
-
-					const canvas = document.createElement('canvas');
-					canvas.width = videoEl.videoWidth;
-					canvas.height = videoEl.videoHeight;
-					const ctx = canvas.getContext('2d');
-					ctx.drawImage(videoEl, 0, 0, canvas.width, canvas.height);
-
-					canvas.toBlob(async (blob) => {
-						if (!blob) return;
-						const rawFile = new File([blob], `kamera_${Date.now()}.jpg`, { type: 'image/jpeg' });
-						const croppedFile = await cropImageFileTo3x4(rawFile, 600).catch(() => rawFile);
-
-						const dt = new DataTransfer();
-						dt.items.add(croppedFile);
-						const fileInput = document.getElementById('foto_input');
-						fileInput.files = dt.files;
-
-						await previewSelectedFotoInput(fileInput);
-						closeCurrentActivity();
-					}, 'image/jpeg', 0.9);
-				};
-
-				function stopCameraStream() {
-					if (cameraStream) {
-						cameraStream.getTracks().forEach(t => t.stop());
-						cameraStream = null;
-					}
-				}
-
-				window.openCameraCaptureModal = async () => {
-					const html = `
-						<div class="space-y-3">
-							<div class="flex justify-between items-center border-b dark:border-slate-800 border-slate-200 pb-2">
-								<h3 class="text-xs font-bold uppercase tracking-wider text-sky-500">Kamera HP</h3>
-								<button type="button" onclick="closeCurrentActivity()" class="text-slate-400 hover:text-slate-200 text-sm font-bold px-2 py-1">✕</button>
+						<div class="space-y-1 pt-1">
+							<div class="flex justify-between text-[10px] font-semibold dark:text-slate-400 text-slate-600">
+								<span>Perbesar / Perkecil (Zoom)</span>
+								<button type="button" onclick="resetCropPosition()" class="text-sky-500 hover:underline">Reset Posisi</button>
 							</div>
-							<video id="cameraLiveVideo" autoplay playsinline class="w-full h-56 object-cover rounded-2xl bg-black border dark:border-slate-800 border-slate-300"></video>
-							<p id="cameraStatusText" class="text-[11px] text-slate-400 text-center">Mengaktifkan kamera belakang HP...</p>
-							<div class="flex gap-2 pt-1">
-								<button type="button" onclick="closeCurrentActivity()" class="flex-1 py-2.5 dark:bg-slate-800 bg-slate-200 text-slate-700 dark:text-slate-300 text-xs font-semibold rounded-xl active:scale-95 transition-all">Batal</button>
-								<button type="button" onclick="capturePhotoFromCamera()" class="flex-1 py-2.5 bg-sky-500 hover:bg-sky-600 text-white text-xs font-bold rounded-xl active:scale-95 transition-all">Ambil Foto</button>
-							</div>
+							<input id="cropZoomRange" type="range" min="1" max="3" step="0.02" value="1" oninput="updateCropZoom(this.value)" class="w-full accent-sky-500">
 						</div>
-					`;
-					pushModalInstance('modal-camera', html, stopCameraStream);
 
-					try {
-						if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-							throw new Error('Kamera langsung tidak didukung di browser ini.');
+						<div class="flex gap-2 pt-1">
+							<button type="button" onclick="closeCurrentActivity()" class="flex-1 py-2.5 dark:bg-slate-800 bg-slate-200 text-slate-700 dark:text-slate-300 text-xs font-semibold rounded-xl active:scale-95 transition-all">Batal</button>
+							<button type="button" onclick="applyManualCrop3x4()" class="flex-1 py-2.5 bg-sky-500 hover:bg-sky-600 text-white text-xs font-bold rounded-xl active:scale-95 transition-all">Terapkan Crop 3:4</button>
+						</div>
+					</div>
+				`;
+
+				pushModalInstance('modal-crop-3x4', html, () => {
+					URL.revokeObjectURL(objectUrl);
+				});
+
+				setTimeout(() => {
+					renderCropCanvas();
+					const stage = document.getElementById('cropStage3x4');
+					if (!stage) return;
+
+					const onPointerDown = (e) => {
+						cropState.dragging = true;
+						cropState.startX = e.clientX - cropState.offsetX;
+						cropState.startY = e.clientY - cropState.offsetY;
+						stage.setPointerCapture(e.pointerId);
+					};
+
+					const onPointerMove = (e) => {
+						if (!cropState.dragging) return;
+						cropState.offsetX = e.clientX - cropState.startX;
+						cropState.offsetY = e.clientY - cropState.startY;
+						renderCropCanvas();
+					};
+
+					const onPointerUp = (e) => {
+						if (!cropState.dragging) return;
+						cropState.dragging = false;
+						if (stage.hasPointerCapture(e.pointerId)) {
+							stage.releasePointerCapture(e.pointerId);
 						}
-						cameraStream = await navigator.mediaDevices.getUserMedia({
-							video: { facingMode: { ideal: 'environment' } },
-							audio: false
-						});
-						const videoEl = document.getElementById('cameraLiveVideo');
-						const statusEl = document.getElementById('cameraStatusText');
-						if (videoEl) videoEl.srcObject = cameraStream;
-						if (statusEl) statusEl.textContent = 'Arahkan kamera lalu tekan Ambil Foto.';
-					} catch (err) {
-						const statusEl = document.getElementById('cameraStatusText');
-						if (statusEl) statusEl.textContent = `Akses stream langsung tidak tersedia (${err.message}). Membuka kamera bawaan HP...`;
-						closeCurrentActivity();
-						const fileInput = document.getElementById('foto_input');
-						fileInput.setAttribute('capture', 'environment');
-						fileInput.click();
-					}
-				};
+					};
 
-				window.capturePhotoFromCamera = () => {
-					const videoEl = document.getElementById('cameraLiveVideo');
-					if (!videoEl || !videoEl.videoWidth) return;
+					stage.addEventListener('pointerdown', onPointerDown);
+					stage.addEventListener('pointermove', onPointerMove);
+					stage.addEventListener('pointerup', onPointerUp);
+					stage.addEventListener('pointercancel', onPointerUp);
+				}, 20);
+			};
+			img.src = objectUrl;
+		}
 
-					const canvas = document.createElement('canvas');
-					canvas.width = videoEl.videoWidth;
-					canvas.height = videoEl.videoHeight;
-					const ctx = canvas.getContext('2d');
-					ctx.drawImage(videoEl, 0, 0, canvas.width, canvas.height);
+		window.previewSelectedFotoInput = (inputEl) => {
+			const file = inputEl.files && inputEl.files[0];
+			if (!file) {
+				clearSelectedFoto();
+				return;
+			}
+			if (file.datasetCropped === 'true') {
+				return;
+			}
+			openManualCropModal(file);
+		};
 
-					canvas.toBlob((blob) => {
-						if (!blob) return;
-						const file = new File([blob], `kamera_${Date.now()}.jpg`, { type: 'image/jpeg' });
-						const dt = new DataTransfer();
-						dt.items.add(file);
-						const fileInput = document.getElementById('foto_input');
-						fileInput.files = dt.files;
-						previewSelectedFotoInput(fileInput);
-						closeCurrentActivity();
-					}, 'image/jpeg', 0.9);
-				};
+		window.clearSelectedFoto = () => {
+			const inputEl = document.getElementById('foto_input');
+			const box = document.getElementById('fotoPreviewBox');
+			const img = document.getElementById('fotoPreviewImg');
+			if (inputEl) inputEl.value = '';
+			if (box) box.classList.add('hidden');
+			if (img) {
+				if (img.dataset.objectUrl) {
+					URL.revokeObjectURL(img.dataset.objectUrl);
+					delete img.dataset.objectUrl;
+				}
+				img.src = '';
+			}
+		};
+
+		function stopCameraStream() {
+			if (cameraStream) {
+				cameraStream.getTracks().forEach(t => t.stop());
+				cameraStream = null;
+			}
+		}
+
+		window.openCameraCaptureModal = async () => {
+			const html = `
+				<div class="space-y-3">
+					<div class="flex justify-between items-center border-b dark:border-slate-800 border-slate-200 pb-2">
+						<h3 class="text-xs font-bold uppercase tracking-wider text-sky-500">Kamera HP</h3>
+						<button type="button" onclick="closeCurrentActivity()" class="text-slate-400 hover:text-slate-200 text-sm font-bold px-2 py-1">✕</button>
+					</div>
+					<video id="cameraLiveVideo" autoplay playsinline class="w-full h-56 object-cover rounded-2xl bg-black border dark:border-slate-800 border-slate-300"></video>
+					<p id="cameraStatusText" class="text-[11px] text-slate-400 text-center">Mengaktifkan kamera belakang HP...</p>
+					<div class="flex gap-2 pt-1">
+						<button type="button" onclick="closeCurrentActivity()" class="flex-1 py-2.5 dark:bg-slate-800 bg-slate-200 text-slate-700 dark:text-slate-300 text-xs font-semibold rounded-xl active:scale-95 transition-all">Batal</button>
+						<button type="button" onclick="capturePhotoFromCamera()" class="flex-1 py-2.5 bg-sky-500 hover:bg-sky-600 text-white text-xs font-bold rounded-xl active:scale-95 transition-all">Ambil & Crop 3:4</button>
+					</div>
+				</div>
+			`;
+			pushModalInstance('modal-camera', html, stopCameraStream);
+
+			try {
+				if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+					throw new Error('Kamera langsung tidak didukung di browser ini.');
+				}
+				cameraStream = await navigator.mediaDevices.getUserMedia({
+					video: { facingMode: { ideal: 'environment' } },
+					audio: false
+				});
+				const videoEl = document.getElementById('cameraLiveVideo');
+				const statusEl = document.getElementById('cameraStatusText');
+				if (videoEl) videoEl.srcObject = cameraStream;
+				if (statusEl) statusEl.textContent = 'Arahkan kamera lalu tekan Ambil & Crop 3:4.';
+			} catch (err) {
+				const statusEl = document.getElementById('cameraStatusText');
+				if (statusEl) statusEl.textContent = `Akses stream langsung tidak tersedia (${err.message}). Membuka kamera bawaan HP...`;
+				closeCurrentActivity();
+				const fileInput = document.getElementById('foto_input');
+				fileInput.setAttribute('capture', 'environment');
+				fileInput.click();
+				setTimeout(() => fileInput.removeAttribute('capture'), 1000);
+			}
+		};
+
+		window.capturePhotoFromCamera = () => {
+			const videoEl = document.getElementById('cameraLiveVideo');
+			if (!videoEl || !videoEl.videoWidth) return;
+
+			const canvas = document.createElement('canvas');
+			canvas.width = videoEl.videoWidth;
+			canvas.height = videoEl.videoHeight;
+			const ctx = canvas.getContext('2d');
+			ctx.drawImage(videoEl, 0, 0, canvas.width, canvas.height);
+
+			canvas.toBlob((blob) => {
+				if (!blob) return;
+				const capturedFile = new File([blob], `kamera_${Date.now()}.jpg`, { type: 'image/jpeg' });
+				closeCurrentActivity();
+				setTimeout(() => openManualCropModal(capturedFile), 80);
+			}, 'image/jpeg', 0.92);
+		};
 
         document.getElementById('biodataForm').addEventListener('submit', async (e) => {
             e.preventDefault();
@@ -2022,9 +2207,8 @@
                 const file = document.getElementById('foto_input').files[0];
 
                 if (file) {
-                    const photo3x4 = await cropImageFileTo3x4(file, 600).catch(() => file);
-                    const comp = await imageCompression(photo3x4, { maxSizeMB: 0.15, maxWidthOrHeight: 800, useWebWorker: true });
-                    const ext = (photo3x4.name.split('.').pop() || 'jpg').toLowerCase();
+                    const comp = await imageCompression(file, { maxSizeMB: 0.15, maxWidthOrHeight: 800, useWebWorker: true });
+                    const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
                     const fname = `${Date.now()}.${ext}`;
                     const { error: upErr } = await supabase.storage.from('foto-muballigh').upload(fname, comp);
                     if (upErr) throw upErr;
@@ -2338,7 +2522,18 @@
             });
         };
 
-        document.addEventListener('DOMContentLoaded', fetchBiodata);
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', fetchBiodata);
+        } else {
+            fetchBiodata();
+        }
+
+        setTimeout(() => {
+            const splash = document.getElementById('splashScreen');
+            if (splash && !splash.classList.contains('hidden')) {
+                hideSplashScreen();
+            }
+        }, 6000);
     </script>
 </body>
 </html>
