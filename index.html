@@ -2,7 +2,7 @@
 <html lang="id" class="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     
     <!-- META TAG UNTUK MENCEGAH CACHE INDEX HTML -->
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -13,9 +13,11 @@
     
     <!-- PWA Meta Tags & Favicon Logo Insan Qurani -->
     <meta name="theme-color" content="#0f172a" id="theme-color-meta">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Muballigh Tawangmangu">
+    <meta name="format-detection" content="telephone=no">
     <link rel="apple-touch-icon" href="logo insan qurany.png">
     <link rel="icon" type="image/png" href="logo insan qurany.png">
     
@@ -90,6 +92,18 @@
             #printArea, #printArea * { visibility: visible; }
             #printArea { position: absolute; left: 0; top: 0; width: 100%; padding: 20px; background: white; color: black; }
             .no-print { display: none !important; }
+        }
+		
+		html, body {
+            overscroll-behavior-y: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            padding-top: env(safe-area-inset-top);
+            padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
+            padding-left: env(safe-area-inset-left);
+            padding-right: env(safe-area-inset-right);
         }
     </style>
 </head>
@@ -324,8 +338,11 @@
                                     <input type="text" id="nama_panggilan" class="w-full dark:bg-slate-950/70 bg-white/80 dark:border-slate-800 border-slate-300 border rounded-xl p-2.5 dark:text-slate-100 text-slate-800 outline-none focus:border-sky-500 capitalize">
                                 </div>
                                 <div>
-                                    <label class="block dark:text-slate-400 text-slate-600 mb-1">Pendidikan</label>
-                                    <input type="text" id="pendidikan_terakhir" placeholder="SMP/SMA" class="w-full dark:bg-slate-950/70 bg-white/80 dark:border-slate-800 border-slate-300 border rounded-xl p-2.5 dark:text-slate-100 text-slate-800 outline-none focus:border-sky-500 uppercase">
+                                    <label class="block dark:text-slate-400 text-slate-600 mb-1">Jenis Kelamin *</label>
+                                    <button type="button" onclick="openFormJenisKelaminModal()" id="btnFormJenisKelaminLabel" class="w-full dark:bg-slate-950/70 bg-white/80 dark:border-slate-800 border-slate-300 border rounded-xl p-2.5 dark:text-slate-100 text-slate-800 outline-none text-left flex justify-between items-center active:scale-95 transition-all duration-150">
+                                        <span>-- Pilih Jenis Kelamin --</span>
+                                        <svg class="w-4 h-4 text-slate-400 shrink-0 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                    </button>
                                 </div>
                             </div>
                             <div class="grid grid-cols-2 gap-2">
@@ -339,33 +356,60 @@
                                 </div>
                             </div>
                             <div>
-                                <label class="block dark:text-slate-400 text-slate-600 mb-1">Unggah Foto 3x4</label>
-                                <input type="file" id="foto_input" accept="image/*" class="w-full dark:bg-slate-950/70 bg-white/80 dark:border-slate-800 border-slate-300 border rounded-xl p-2 text-slate-500">
+                                <label class="block dark:text-slate-400 text-slate-600 mb-1">Pendidikan</label>
+                                <input type="text" id="pendidikan_terakhir" placeholder="SMP/SMA" class="w-full dark:bg-slate-950/70 bg-white/80 dark:border-slate-800 border-slate-300 border rounded-xl p-2.5 dark:text-slate-100 text-slate-800 outline-none focus:border-sky-500 uppercase">
                             </div>
-                            <div class="grid grid-cols-2 gap-2">
+
+                            <!-- ALAMAT BERURUTAN: PROVINSI -> KABUPATEN -> KECAMATAN -> DESA -> DUSUN -> RT/RW -->
+                            <div class="space-y-2 dark:bg-slate-950/40 bg-slate-50/80 p-3 rounded-xl dark:border-slate-800 border-slate-200 border">
+                                <p class="text-[10px] font-bold text-sky-500 uppercase tracking-wider">Alamat Domisili (Provinsi s/d RT/RW)</p>
+
                                 <div>
-                                    <label class="block dark:text-slate-400 text-slate-600 mb-1">RT/RW</label>
-                                    <input type="text" id="alamat_rt_rw" placeholder="005/011" class="w-full dark:bg-slate-950/70 bg-white/80 dark:border-slate-800 border-slate-300 border rounded-xl p-2.5 dark:text-slate-100 text-slate-800 outline-none focus:border-sky-500">
+                                    <label class="block dark:text-slate-400 text-slate-600 mb-1">1. Provinsi</label>
+                                    <button type="button" onclick="openAlamatProvinsiModal()" id="btnAlamatProvinsiLabel" class="w-full dark:bg-slate-950/80 bg-white dark:border-slate-800 border-slate-300 border rounded-xl p-2.5 dark:text-slate-100 text-slate-800 outline-none text-left flex justify-between items-center active:scale-95 transition-all duration-150">
+                                        <span class="truncate">-- Pilih Provinsi --</span>
+                                        <svg class="w-4 h-4 text-slate-400 shrink-0 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                    </button>
                                 </div>
+
                                 <div>
-                                    <label class="block dark:text-slate-400 text-slate-600 mb-1">Desa/Kelurahan</label>
-                                    <input type="text" id="alamat_desa" class="w-full dark:bg-slate-950/70 bg-white/80 dark:border-slate-800 border-slate-300 border rounded-xl p-2.5 dark:text-slate-100 text-slate-800 outline-none focus:border-sky-500 capitalize">
+                                    <label class="block dark:text-slate-400 text-slate-600 mb-1">2. Kabupaten / Kota</label>
+                                    <button type="button" onclick="openAlamatKabupatenModal()" id="btnAlamatKabupatenLabel" class="w-full dark:bg-slate-950/80 bg-white dark:border-slate-800 border-slate-300 border rounded-xl p-2.5 dark:text-slate-100 text-slate-800 outline-none text-left flex justify-between items-center active:scale-95 transition-all duration-150">
+                                        <span class="truncate">-- Pilih Provinsi Terlebih Dahulu --</span>
+                                        <svg class="w-4 h-4 text-slate-400 shrink-0 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                    </button>
                                 </div>
-                            </div>
-                            <div class="grid grid-cols-2 gap-2">
+
                                 <div>
-                                    <label class="block dark:text-slate-400 text-slate-600 mb-1">Kecamatan</label>
-                                    <input type="text" id="alamat_kecamatan" class="w-full dark:bg-slate-950/70 bg-white/80 dark:border-slate-800 border-slate-300 border rounded-xl p-2.5 dark:text-slate-100 text-slate-800 outline-none focus:border-sky-500 capitalize">
+                                    <label class="block dark:text-slate-400 text-slate-600 mb-1">3. Kecamatan</label>
+                                    <button type="button" onclick="openAlamatKecamatanModal()" id="btnAlamatKecamatanLabel" class="w-full dark:bg-slate-950/80 bg-white dark:border-slate-800 border-slate-300 border rounded-xl p-2.5 dark:text-slate-100 text-slate-800 outline-none text-left flex justify-between items-center active:scale-95 transition-all duration-150">
+                                        <span class="truncate">-- Pilih Kabupaten/Kota Terlebih Dahulu --</span>
+                                        <svg class="w-4 h-4 text-slate-400 shrink-0 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                    </button>
                                 </div>
+
                                 <div>
-                                    <label class="block dark:text-slate-400 text-slate-600 mb-1">Kabupaten</label>
-                                    <input type="text" id="alamat_kabupaten" class="w-full dark:bg-slate-950/70 bg-white/80 dark:border-slate-300 border rounded-xl p-2.5 dark:text-slate-100 text-slate-800 outline-none focus:border-sky-500 capitalize">
+                                    <label class="block dark:text-slate-400 text-slate-600 mb-1">4. Desa / Kelurahan</label>
+                                    <button type="button" onclick="openAlamatDesaModal()" id="btnAlamatDesaLabel" class="w-full dark:bg-slate-950/80 bg-white dark:border-slate-800 border-slate-300 border rounded-xl p-2.5 dark:text-slate-100 text-slate-800 outline-none text-left flex justify-between items-center active:scale-95 transition-all duration-150">
+                                        <span class="truncate">-- Pilih Kecamatan Terlebih Dahulu --</span>
+                                        <svg class="w-4 h-4 text-slate-400 shrink-0 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                    </button>
+                                </div>
+
+                                <div>
+                                    <label class="block dark:text-slate-400 text-slate-600 mb-1">5. Dusun</label>
+                                    <input type="text" id="alamat_dusun" placeholder="Nama Dusun..." class="w-full dark:bg-slate-950/80 bg-white dark:border-slate-800 border-slate-300 border rounded-xl p-2.5 dark:text-slate-100 text-slate-800 outline-none focus:border-sky-500 capitalize">
+                                </div>
+
+                                <div>
+                                    <label class="block dark:text-slate-400 text-slate-600 mb-1">6. RT / RW</label>
+                                    <input type="text" id="alamat_rt_rw" placeholder="005/011" class="w-full dark:bg-slate-950/80 bg-white dark:border-slate-800 border-slate-300 border rounded-xl p-2.5 dark:text-slate-100 text-slate-800 outline-none focus:border-sky-500">
                                 </div>
                             </div>
                         </div>
 
                         <div class="space-y-3">
-                            <p class="font-bold text-sky-500 dark:text-sky-400 uppercase text-[10px] tracking-wider dark:bg-slate-950/60 bg-slate-100/80 p-2 rounded-lg">B. Daerah Asal & Tugasan</p>
+                            <p class="font-bold text-sky-500 dark:text-sky-400 uppercase text-[10px] tracking-wider dark:bg-slate-950/60 bg-slate-100/80 p-2 rounded-lg">B. Daerah Asal</p>
                             <div class="grid grid-cols-3 gap-2">
                                 <div>
                                     <label class="block dark:text-slate-400 text-slate-600 mb-1">Kelompok</label>
@@ -468,6 +512,27 @@
                             </div>
                         </div>
 
+                        <!-- UNGGAH FOTO & KAMERA HP DI BAGIAN PALING AKHIR SEBELUM TOMBOL SIMPAN -->
+                        <div class="space-y-2.5 dark:bg-slate-950/50 bg-slate-50/90 p-3.5 rounded-2xl dark:border-slate-800 border-slate-200 border">
+                            <div class="flex justify-between items-center">
+                                <label class="block dark:text-slate-300 text-slate-700 font-semibold">Unggah Foto 3x4</label>
+                                <button type="button" onclick="openCameraCaptureModal()" class="px-3 py-1.5 bg-sky-500/15 hover:bg-sky-500/25 text-sky-500 border border-sky-500/30 rounded-xl text-[11px] font-bold flex items-center gap-1.5 active:scale-95 transition-all">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                                    <span>Kamera HP</span>
+                                </button>
+                            </div>
+
+                            <input type="file" id="foto_input" accept="image/*" capture="environment" onchange="previewSelectedFotoInput(this)" class="w-full dark:bg-slate-950/80 bg-white dark:border-slate-800 border-slate-300 border rounded-xl p-2 text-slate-500">
+
+                            <div id="fotoPreviewBox" class="hidden pt-1 flex items-center gap-3">
+                                <img id="fotoPreviewImg" src="" alt="Preview Foto" class="w-14 h-20 object-cover rounded-xl border border-slate-300 dark:border-slate-700 shrink-0">
+                                <div class="flex-1 min-w-0 space-y-1">
+                                    <p id="fotoPreviewName" class="text-[11px] font-semibold dark:text-slate-200 text-slate-700 truncate">Foto siap diunggah</p>
+                                    <button type="button" onclick="clearSelectedFoto()" class="text-[10px] text-rose-500 font-bold hover:underline">Hapus pilihan foto</button>
+                                </div>
+                            </div>
+                        </div>
+
                         <button type="submit" id="btnSubmit" class="w-full bg-sky-500 hover:bg-sky-600 text-white font-bold py-3.5 rounded-xl shadow-lg transition-all active:scale-95 duration-150">
                             Simpan Data Biodata
                         </button>
@@ -502,7 +567,7 @@
         </div>
 
         <div class="space-y-1.5 text-sm mb-6">
-            <h3 class="font-bold text-base mb-3 underline">B. DAERAH ASAL & TUGASAN</h3>
+            <h3 class="font-bold text-base mb-3 underline">B. DAERAH ASAL</h3>
             <p class="font-medium mb-1">7. Alamat Daerah Asal:</p>
             <div class="ml-4 space-y-1 border-l-2 border-slate-300 pl-3 mb-2">
                 <div class="grid grid-cols-[160px_10px_1fr] items-center"><span>- Kelompok</span><span>:</span><span id="view_kelompok_asal"></span></div>
@@ -613,17 +678,69 @@
         };
 
         let dataList = [];
-        
+
+        const PROVINCES_FALLBACK = [
+            { id: "11", name: "Aceh" },
+            { id: "12", name: "Sumatera Utara" },
+            { id: "13", name: "Sumatera Barat" },
+            { id: "14", name: "Riau" },
+            { id: "15", name: "Jambi" },
+            { id: "16", name: "Sumatera Selatan" },
+            { id: "17", name: "Bengkulu" },
+            { id: "18", name: "Lampung" },
+            { id: "19", name: "Kepulauan Bangka Belitung" },
+            { id: "21", name: "Kepulauan Riau" },
+            { id: "31", name: "DKI Jakarta" },
+            { id: "32", name: "Jawa Barat" },
+            { id: "33", name: "Jawa Tengah" },
+            { id: "34", name: "DI Yogyakarta" },
+            { id: "35", name: "Jawa Timur" },
+            { id: "36", name: "Banten" },
+            { id: "51", name: "Bali" },
+            { id: "52", name: "Nusa Tenggara Barat" },
+            { id: "53", name: "Nusa Tenggara Timur" },
+            { id: "61", name: "Kalimantan Barat" },
+            { id: "62", name: "Kalimantan Tengah" },
+            { id: "63", name: "Kalimantan Selatan" },
+            { id: "64", name: "Kalimantan Timur" },
+            { id: "65", name: "Kalimantan Utara" },
+            { id: "71", name: "Sulawesi Utara" },
+            { id: "72", name: "Sulawesi Tengah" },
+            { id: "73", name: "Sulawesi Selatan" },
+            { id: "74", name: "Sulawesi Tenggara" },
+            { id: "75", name: "Gorontalo" },
+            { id: "76", name: "Sulawesi Barat" },
+            { id: "81", name: "Maluku" },
+            { id: "82", name: "Maluku Utara" },
+            { id: "91", name: "Papua Barat" },
+            { id: "92", name: "Papua Barat Daya" },
+            { id: "94", name: "Papua" },
+            { id: "95", name: "Papua Selatan" },
+            { id: "96", name: "Papua Tengah" },
+            { id: "97", name: "Papua Pegunungan" }
+        ];
+
+        const wilayahCache = {
+            provinces: [...PROVINCES_FALLBACK],
+            regencies: {},
+            districts: {},
+            villages: {}
+        };
+
         let selectedFilterStatus = "";
         let selectedFilterTahun = "";
+        let selectedFormJenisKelamin = "";
         let selectedFormStatus = "AKTIF";
         let selectedFormDesa = "";
         let selectedFormKelompok = "";
 
-        let selectedExpDesa = "";
-        let selectedExpKelompok = "";
-        let selectedExpCols = ["status_tugas", "nomor_induk", "nama_lengkap", "penempatan_kelompok", "tanggal_mulai_tugas", "tanggal_selesai_tugas", "daerah_asal", "no_telp_orang_tua"];
+        let selectedAlamatProvinsi = { id: "", name: "" };
+        let selectedAlamatKabupaten = { id: "", name: "" };
+        let selectedAlamatKecamatan = { id: "", name: "" };
+        let selectedAlamatDesa = { id: "", name: "" };
 
+        let cameraStream = null;
+		
         function applyTheme(isDark) {
             const html = document.documentElement;
             if (isDark) {
@@ -1500,6 +1617,300 @@
 
         document.getElementById('searchInput').addEventListener('input', applyFilter);
 
+		async function loadProvincesList() {
+					if (wilayahCache.provinces.length > 10 && wilayahCache._apiLoaded) return wilayahCache.provinces;
+					try {
+						const res = await fetch('https://www.emsifa.com/api-wilayah-indonesia/api/provinces.json');
+						if (!res.ok) throw new Error('API Provinsi gagal');
+						const list = await res.json();
+						if (Array.isArray(list) && list.length > 0) {
+							wilayahCache.provinces = list.sort((a, b) => a.name.localeCompare(b.name, 'id'));
+							wilayahCache._apiLoaded = true;
+						}
+					} catch (e) {
+						console.warn('Menggunakan daftar provinsi bawaan:', e.message);
+					}
+					return wilayahCache.provinces;
+				}
+
+				async function loadRegenciesList(provId) {
+					if (!provId) return [];
+					if (wilayahCache.regencies[provId]) return wilayahCache.regencies[provId];
+					try {
+						const res = await fetch(`https://www.emsifa.com/api-wilayah-indonesia/api/regencies/${provId}.json`);
+						if (!res.ok) throw new Error('API Kabupaten gagal');
+						const list = await res.json();
+						if (Array.isArray(list)) {
+							wilayahCache.regencies[provId] = list.sort((a, b) => a.name.localeCompare(b.name, 'id'));
+							return wilayahCache.regencies[provId];
+						}
+					} catch (e) {
+						console.warn('Gagal memuat kabupaten/kota:', e.message);
+					}
+					return [];
+				}
+
+				async function loadDistrictsList(regId) {
+					if (!regId) return [];
+					if (wilayahCache.districts[regId]) return wilayahCache.districts[regId];
+					try {
+						const res = await fetch(`https://www.emsifa.com/api-wilayah-indonesia/api/districts/${regId}.json`);
+						if (!res.ok) throw new Error('API Kecamatan gagal');
+						const list = await res.json();
+						if (Array.isArray(list)) {
+							wilayahCache.districts[regId] = list.sort((a, b) => a.name.localeCompare(b.name, 'id'));
+							return wilayahCache.districts[regId];
+						}
+					} catch (e) {
+						console.warn('Gagal memuat kecamatan:', e.message);
+					}
+					return [];
+				}
+
+				async function loadVillagesList(distId) {
+					if (!distId) return [];
+					if (wilayahCache.villages[distId]) return wilayahCache.villages[distId];
+					try {
+						const res = await fetch(`https://www.emsifa.com/api-wilayah-indonesia/api/villages/${distId}.json`);
+						if (!res.ok) throw new Error('API Desa gagal');
+						const list = await res.json();
+						if (Array.isArray(list)) {
+							wilayahCache.villages[distId] = list.sort((a, b) => a.name.localeCompare(b.name, 'id'));
+							return wilayahCache.villages[distId];
+						}
+					} catch (e) {
+						console.warn('Gagal memuat desa/kelurahan:', e.message);
+					}
+					return [];
+				}
+
+				function renderSearchableRegionModal(modalId, title, items, onSelectFnName, selectedName = '') {
+					const safeItems = JSON.stringify(items).replace(/"/g, '&quot;');
+					const html = `
+						<div class="space-y-3" data-region-items="${safeItems}" data-select-fn="${onSelectFnName}" data-selected="${selectedName.replace(/"/g, '&quot;')}">
+							<div class="flex justify-between items-center border-b dark:border-slate-800 border-slate-200 pb-2">
+								<h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">${title}</h3>
+								<button onclick="closeCurrentActivity()" class="text-slate-400 hover:text-slate-200 text-sm font-bold px-2 py-1">✕</button>
+							</div>
+							<input type="text" placeholder="Ketik untuk mencari..." oninput="filterRegionModalList(this)" class="w-full dark:bg-slate-950 bg-slate-100 border dark:border-slate-800 border-slate-300 rounded-xl p-2 text-xs outline-none focus:border-sky-500">
+							<div class="region-list-container space-y-1 max-h-[50vh] overflow-y-auto pr-1"></div>
+						</div>
+					`;
+					pushModalInstance(modalId, html);
+					setTimeout(() => {
+						const modalEl = document.getElementById(modalId);
+						const inputEl = modalEl ? modalEl.querySelector('input') : null;
+						if (inputEl) filterRegionModalList(inputEl);
+					}, 0);
+				}
+
+				window.filterRegionModalList = (inputEl) => {
+					const wrapper = inputEl.closest('[data-region-items]');
+					if (!wrapper) return;
+					const kw = (inputEl.value || '').toLowerCase().trim();
+					const items = JSON.parse(wrapper.getAttribute('data-region-items') || '[]');
+					const fnName = wrapper.getAttribute('data-select-fn');
+					const selectedName = wrapper.getAttribute('data-selected') || '';
+					const container = wrapper.querySelector('.region-list-container');
+					if (!container) return;
+
+					const filtered = items.filter(it => (it.name || it).toLowerCase().includes(kw));
+					if (filtered.length === 0) {
+						container.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Tidak ada pilihan cocok.</p>`;
+						return;
+					}
+
+					container.innerHTML = filtered.map(it => {
+						const id = typeof it === 'string' ? it : (it.id || it.name);
+						const name = typeof it === 'string' ? it : toTitleCase(it.name);
+						const escapedId = String(id).replace(/'/g, "\\'");
+						const escapedName = String(name).replace(/'/g, "\\'");
+						const active = selectedName.toLowerCase() === name.toLowerCase();
+						return `
+							<button type="button" onclick="${fnName}('${escapedId}', '${escapedName}')" class="w-full text-left p-2.5 rounded-xl text-xs font-medium hover:bg-sky-500/10 hover:text-sky-500 ${active ? 'bg-sky-500/15 text-sky-500 font-bold' : ''}">
+								${name}
+							</button>
+						`;
+					}).join('');
+				};
+
+				window.openFormJenisKelaminModal = () => {
+					const html = `
+						<div class="space-y-3">
+							<h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 border-b dark:border-slate-800 border-slate-200 pb-2">Pilih Jenis Kelamin</h3>
+							<div class="space-y-1.5">
+								<button type="button" onclick="selectFormJenisKelamin('Laki-laki')" class="w-full text-left p-2.5 rounded-xl text-xs font-medium hover:bg-sky-500/10 hover:text-sky-500 ${selectedFormJenisKelamin === 'Laki-laki' ? 'bg-sky-500/15 text-sky-500 font-bold' : ''}">Laki-laki</button>
+								<button type="button" onclick="selectFormJenisKelamin('Perempuan')" class="w-full text-left p-2.5 rounded-xl text-xs font-medium hover:bg-sky-500/10 hover:text-sky-500 ${selectedFormJenisKelamin === 'Perempuan' ? 'bg-sky-500/15 text-sky-500 font-bold' : ''}">Perempuan</button>
+							</div>
+						</div>
+					`;
+					pushModalInstance('modal-form-jk', html);
+				};
+
+				window.selectFormJenisKelamin = (val) => {
+					selectedFormJenisKelamin = val;
+					document.getElementById('btnFormJenisKelaminLabel').querySelector('span').textContent = val;
+					closeCurrentActivity();
+				};
+
+				window.openAlamatProvinsiModal = async () => {
+					const provs = await loadProvincesList();
+					renderSearchableRegionModal('modal-alamat-provinsi', 'Pilih Provinsi', provs, 'selectAlamatProvinsi', selectedAlamatProvinsi.name);
+				};
+
+				window.selectAlamatProvinsi = (id, name) => {
+					selectedAlamatProvinsi = { id, name };
+					selectedAlamatKabupaten = { id: '', name: '' };
+					selectedAlamatKecamatan = { id: '', name: '' };
+					selectedAlamatDesa = { id: '', name: '' };
+
+					document.getElementById('btnAlamatProvinsiLabel').querySelector('span').textContent = name;
+					document.getElementById('btnAlamatKabupatenLabel').querySelector('span').textContent = '-- Pilih Kabupaten / Kota --';
+					document.getElementById('btnAlamatKecamatanLabel').querySelector('span').textContent = '-- Pilih Kabupaten/Kota Terlebih Dahulu --';
+					document.getElementById('btnAlamatDesaLabel').querySelector('span').textContent = '-- Pilih Kecamatan Terlebih Dahulu --';
+					closeCurrentActivity();
+				};
+
+				window.openAlamatKabupatenModal = async () => {
+					if (!selectedAlamatProvinsi.id) {
+						return showModal({ type: 'error', title: 'Pilih Provinsi', message: 'Silakan pilih Provinsi terlebih dahulu.' });
+					}
+					const regs = await loadRegenciesList(selectedAlamatProvinsi.id);
+					renderSearchableRegionModal('modal-alamat-kabupaten', `Kab/Kota (${selectedAlamatProvinsi.name})`, regs, 'selectAlamatKabupaten', selectedAlamatKabupaten.name);
+				};
+
+				window.selectAlamatKabupaten = (id, name) => {
+					selectedAlamatKabupaten = { id, name };
+					selectedAlamatKecamatan = { id: '', name: '' };
+					selectedAlamatDesa = { id: '', name: '' };
+
+					document.getElementById('btnAlamatKabupatenLabel').querySelector('span').textContent = name;
+					document.getElementById('btnAlamatKecamatanLabel').querySelector('span').textContent = '-- Pilih Kecamatan --';
+					document.getElementById('btnAlamatDesaLabel').querySelector('span').textContent = '-- Pilih Kecamatan Terlebih Dahulu --';
+					closeCurrentActivity();
+				};
+
+				window.openAlamatKecamatanModal = async () => {
+					if (!selectedAlamatKabupaten.id) {
+						return showModal({ type: 'error', title: 'Pilih Kabupaten/Kota', message: 'Silakan pilih Kabupaten/Kota terlebih dahulu.' });
+					}
+					const dists = await loadDistrictsList(selectedAlamatKabupaten.id);
+					renderSearchableRegionModal('modal-alamat-kecamatan', `Kecamatan (${selectedAlamatKabupaten.name})`, dists, 'selectAlamatKecamatan', selectedAlamatKecamatan.name);
+				};
+
+				window.selectAlamatKecamatan = (id, name) => {
+					selectedAlamatKecamatan = { id, name };
+					selectedAlamatDesa = { id: '', name: '' };
+
+					document.getElementById('btnAlamatKecamatanLabel').querySelector('span').textContent = name;
+					document.getElementById('btnAlamatDesaLabel').querySelector('span').textContent = '-- Pilih Desa / Kelurahan --';
+					closeCurrentActivity();
+				};
+
+				window.openAlamatDesaModal = async () => {
+					if (!selectedAlamatKecamatan.id) {
+						return showModal({ type: 'error', title: 'Pilih Kecamatan', message: 'Silakan pilih Kecamatan terlebih dahulu.' });
+					}
+					const vills = await loadVillagesList(selectedAlamatKecamatan.id);
+					renderSearchableRegionModal('modal-alamat-desa', `Desa/Kelurahan (${selectedAlamatKecamatan.name})`, vills, 'selectAlamatDesa', selectedAlamatDesa.name);
+				};
+
+				window.selectAlamatDesa = (id, name) => {
+					selectedAlamatDesa = { id, name };
+					document.getElementById('btnAlamatDesaLabel').querySelector('span').textContent = name;
+					closeCurrentActivity();
+				};
+
+				window.previewSelectedFotoInput = (inputEl) => {
+					const file = inputEl.files && inputEl.files[0];
+					const box = document.getElementById('fotoPreviewBox');
+					const img = document.getElementById('fotoPreviewImg');
+					const nameEl = document.getElementById('fotoPreviewName');
+					if (!file) {
+						box.classList.add('hidden');
+						img.src = '';
+						return;
+					}
+					const url = URL.createObjectURL(file);
+					img.src = url;
+					nameEl.textContent = file.name || 'Foto terpilih';
+					box.classList.remove('hidden');
+				};
+
+				window.clearSelectedFoto = () => {
+					document.getElementById('foto_input').value = '';
+					document.getElementById('fotoPreviewBox').classList.add('hidden');
+					document.getElementById('fotoPreviewImg').src = '';
+				};
+
+				function stopCameraStream() {
+					if (cameraStream) {
+						cameraStream.getTracks().forEach(t => t.stop());
+						cameraStream = null;
+					}
+				}
+
+				window.openCameraCaptureModal = async () => {
+					const html = `
+						<div class="space-y-3">
+							<div class="flex justify-between items-center border-b dark:border-slate-800 border-slate-200 pb-2">
+								<h3 class="text-xs font-bold uppercase tracking-wider text-sky-500">Kamera HP</h3>
+								<button type="button" onclick="closeCurrentActivity()" class="text-slate-400 hover:text-slate-200 text-sm font-bold px-2 py-1">✕</button>
+							</div>
+							<video id="cameraLiveVideo" autoplay playsinline class="w-full h-56 object-cover rounded-2xl bg-black border dark:border-slate-800 border-slate-300"></video>
+							<p id="cameraStatusText" class="text-[11px] text-slate-400 text-center">Mengaktifkan kamera belakang HP...</p>
+							<div class="flex gap-2 pt-1">
+								<button type="button" onclick="closeCurrentActivity()" class="flex-1 py-2.5 dark:bg-slate-800 bg-slate-200 text-slate-700 dark:text-slate-300 text-xs font-semibold rounded-xl active:scale-95 transition-all">Batal</button>
+								<button type="button" onclick="capturePhotoFromCamera()" class="flex-1 py-2.5 bg-sky-500 hover:bg-sky-600 text-white text-xs font-bold rounded-xl active:scale-95 transition-all">Ambil Foto</button>
+							</div>
+						</div>
+					`;
+					pushModalInstance('modal-camera', html, stopCameraStream);
+
+					try {
+						if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+							throw new Error('Kamera langsung tidak didukung di browser ini.');
+						}
+						cameraStream = await navigator.mediaDevices.getUserMedia({
+							video: { facingMode: { ideal: 'environment' } },
+							audio: false
+						});
+						const videoEl = document.getElementById('cameraLiveVideo');
+						const statusEl = document.getElementById('cameraStatusText');
+						if (videoEl) videoEl.srcObject = cameraStream;
+						if (statusEl) statusEl.textContent = 'Arahkan kamera lalu tekan Ambil Foto.';
+					} catch (err) {
+						const statusEl = document.getElementById('cameraStatusText');
+						if (statusEl) statusEl.textContent = `Akses stream langsung tidak tersedia (${err.message}). Membuka kamera bawaan HP...`;
+						closeCurrentActivity();
+						const fileInput = document.getElementById('foto_input');
+						fileInput.setAttribute('capture', 'environment');
+						fileInput.click();
+					}
+				};
+
+				window.capturePhotoFromCamera = () => {
+					const videoEl = document.getElementById('cameraLiveVideo');
+					if (!videoEl || !videoEl.videoWidth) return;
+
+					const canvas = document.createElement('canvas');
+					canvas.width = videoEl.videoWidth;
+					canvas.height = videoEl.videoHeight;
+					const ctx = canvas.getContext('2d');
+					ctx.drawImage(videoEl, 0, 0, canvas.width, canvas.height);
+
+					canvas.toBlob((blob) => {
+						if (!blob) return;
+						const file = new File([blob], `kamera_${Date.now()}.jpg`, { type: 'image/jpeg' });
+						const dt = new DataTransfer();
+						dt.items.add(file);
+						const fileInput = document.getElementById('foto_input');
+						fileInput.files = dt.files;
+						previewSelectedFotoInput(fileInput);
+						closeCurrentActivity();
+					}, 'image/jpeg', 0.9);
+				};
+
         document.getElementById('biodataForm').addEventListener('submit', async (e) => {
             e.preventDefault();
             const btn = document.getElementById('btnSubmit');
@@ -1529,13 +1940,16 @@
                     nomor_induk: document.getElementById('nomor_induk').value.toUpperCase(),
                     nama_lengkap: toTitleCase(document.getElementById('nama_lengkap').value),
                     nama_panggilan: toTitleCase(document.getElementById('nama_panggilan').value),
+                    jenis_kelamin: selectedFormJenisKelamin || null,
                     tempat_lahir: toTitleCase(document.getElementById('tempat_lahir').value),
                     tanggal_lahir: document.getElementById('tanggal_lahir').value || null,
                     foto_url: fotoUrl,
+                    alamat_provinsi: selectedAlamatProvinsi.name ? toTitleCase(selectedAlamatProvinsi.name) : '',
+                    alamat_kabupaten: selectedAlamatKabupaten.name ? toTitleCase(selectedAlamatKabupaten.name) : '',
+                    alamat_kecamatan: selectedAlamatKecamatan.name ? toTitleCase(selectedAlamatKecamatan.name) : '',
+                    alamat_desa: selectedAlamatDesa.name ? toTitleCase(selectedAlamatDesa.name) : '',
+                    alamat_dusun: toTitleCase(document.getElementById('alamat_dusun').value),
                     alamat_rt_rw: document.getElementById('alamat_rt_rw').value,
-                    alamat_desa: toTitleCase(document.getElementById('alamat_desa').value),
-                    alamat_kecamatan: toTitleCase(document.getElementById('alamat_kecamatan').value),
-                    alamat_kabupaten: toTitleCase(document.getElementById('alamat_kabupaten').value),
                     pendidikan_terakhir: document.getElementById('pendidikan_terakhir').value.toUpperCase(),
                     kelompok_asal: toTitleCase(document.getElementById('kelompok_asal').value),
                     desa_asal: toTitleCase(document.getElementById('desa_asal').value),
@@ -1585,7 +1999,17 @@
             document.getElementById('view_nama_lengkap').textContent = toTitleCase(item.nama_lengkap);
             document.getElementById('view_nama_panggilan').textContent = toTitleCase(item.nama_panggilan) || '-';
             document.getElementById('view_ttl').textContent = `${toTitleCase(item.tempat_lahir) || '-'}, ${formatDate(item.tanggal_lahir)}`;
-            document.getElementById('view_alamat').textContent = `Dk. ${toTitleCase(item.alamat_desa)}, RT/RW: ${item.alamat_rt_rw || '-'}, Kec. ${toTitleCase(item.alamat_kecamatan)}, Kab. ${toTitleCase(item.alamat_kabupaten)}`;
+
+            const alamatParts = [
+                item.alamat_provinsi ? `Prov. ${toTitleCase(item.alamat_provinsi)}` : '',
+                item.alamat_kabupaten ? `Kab. ${toTitleCase(item.alamat_kabupaten)}` : '',
+                item.alamat_kecamatan ? `Kec. ${toTitleCase(item.alamat_kecamatan)}` : '',
+                item.alamat_desa ? `Desa/Kel. ${toTitleCase(item.alamat_desa)}` : '',
+                item.alamat_dusun ? `Dusun ${toTitleCase(item.alamat_dusun)}` : '',
+                item.alamat_rt_rw ? `RT/RW ${item.alamat_rt_rw}` : ''
+            ].filter(Boolean);
+            document.getElementById('view_alamat').textContent = alamatParts.length ? alamatParts.join(', ') : '-';
+
             document.getElementById('view_pendidikan').textContent = item.pendidikan_terakhir || '-';
             document.getElementById('view_foto').src = item.foto_url || 'https://via.placeholder.com/120x160?text=3x4';
 
@@ -1702,7 +2126,10 @@
 
             document.getElementById('edit_id').value = item.id;
             document.getElementById('existing_foto_url').value = item.foto_url || '';
-            
+
+            selectedFormJenisKelamin = item.jenis_kelamin || '';
+            document.getElementById('btnFormJenisKelaminLabel').querySelector('span').textContent = selectedFormJenisKelamin || '-- Pilih Jenis Kelamin --';
+
             selectedFormStatus = item.status_tugas || 'AKTIF';
             document.getElementById('btnFormStatusLabel').querySelector('span').textContent = selectedFormStatus === 'AKTIF' ? '🟢 AKTIF (Sedang Bertugas)' : '🟡 PURNA (Sudah Selesai Tugas)';
 
@@ -1718,15 +2145,24 @@
                 document.getElementById('btnFormKelompokLabel').querySelector('span').textContent = item.penempatan_kelompok;
             }
 
+            selectedAlamatProvinsi = { id: '', name: item.alamat_provinsi || '' };
+            selectedAlamatKabupaten = { id: '', name: item.alamat_kabupaten || '' };
+            selectedAlamatKecamatan = { id: '', name: item.alamat_kecamatan || '' };
+            selectedAlamatDesa = { id: '', name: item.alamat_desa || '' };
+
+            document.getElementById('btnAlamatProvinsiLabel').querySelector('span').textContent = selectedAlamatProvinsi.name || '-- Pilih Provinsi --';
+            document.getElementById('btnAlamatKabupatenLabel').querySelector('span').textContent = selectedAlamatKabupaten.name || '-- Pilih Provinsi Terlebih Dahulu --';
+            document.getElementById('btnAlamatKecamatanLabel').querySelector('span').textContent = selectedAlamatKecamatan.name || '-- Pilih Kabupaten/Kota Terlebih Dahulu --';
+            document.getElementById('btnAlamatDesaLabel').querySelector('span').textContent = selectedAlamatDesa.name || '-- Pilih Kecamatan Terlebih Dahulu --';
+
+            document.getElementById('alamat_dusun').value = item.alamat_dusun || '';
+            document.getElementById('alamat_rt_rw').value = item.alamat_rt_rw || '';
+
             document.getElementById('nomor_induk').value = item.nomor_induk || '';
             document.getElementById('nama_lengkap').value = item.nama_lengkap || '';
             document.getElementById('nama_panggilan').value = item.nama_panggilan || '';
             document.getElementById('tempat_lahir').value = item.tempat_lahir || '';
             document.getElementById('tanggal_lahir').value = item.tanggal_lahir || '';
-            document.getElementById('alamat_rt_rw').value = item.alamat_rt_rw || '';
-            document.getElementById('alamat_desa').value = item.alamat_desa || '';
-            document.getElementById('alamat_kecamatan').value = item.alamat_kecamatan || '';
-            document.getElementById('alamat_kabupaten').value = item.alamat_kabupaten || '';
             document.getElementById('pendidikan_terakhir').value = item.pendidikan_terakhir || '';
 
             document.getElementById('kelompok_asal').value = item.kelompok_asal || '';
@@ -1748,6 +2184,9 @@
             document.getElementById('tanggal_mulai_tugas').value = item.tanggal_mulai_tugas || '';
             document.getElementById('tanggal_selesai_tugas').value = item.tanggal_selesai_tugas || '';
 
+            document.getElementById('foto_input').value = '';
+            document.getElementById('fotoPreviewBox').classList.add('hidden');
+
             document.getElementById('formTitle').innerHTML = `<span>✏️</span> Edit Data Biodata`;
             document.getElementById('btnSubmit').textContent = 'Simpan Perubahan';
             document.getElementById('btnCancelEdit').classList.remove('hidden');
@@ -1759,14 +2198,28 @@
             document.getElementById('biodataForm').reset();
             document.getElementById('edit_id').value = '';
             document.getElementById('existing_foto_url').value = '';
-            
+
+            selectedFormJenisKelamin = '';
             selectedFormStatus = 'AKTIF';
             selectedFormDesa = '';
             selectedFormKelompok = '';
 
+            selectedAlamatProvinsi = { id: '', name: '' };
+            selectedAlamatKabupaten = { id: '', name: '' };
+            selectedAlamatKecamatan = { id: '', name: '' };
+            selectedAlamatDesa = { id: '', name: '' };
+
+            document.getElementById('btnFormJenisKelaminLabel').querySelector('span').textContent = '-- Pilih Jenis Kelamin --';
             document.getElementById('btnFormStatusLabel').querySelector('span').textContent = '🟢 AKTIF (Sedang Bertugas)';
             document.getElementById('btnFormDesaLabel').querySelector('span').textContent = '-- Pilih Desa --';
             document.getElementById('btnFormKelompokLabel').querySelector('span').textContent = '-- Pilih Desa Terlebih Dahulu --';
+
+            document.getElementById('btnAlamatProvinsiLabel').querySelector('span').textContent = '-- Pilih Provinsi --';
+            document.getElementById('btnAlamatKabupatenLabel').querySelector('span').textContent = '-- Pilih Provinsi Terlebih Dahulu --';
+            document.getElementById('btnAlamatKecamatanLabel').querySelector('span').textContent = '-- Pilih Kabupaten/Kota Terlebih Dahulu --';
+            document.getElementById('btnAlamatDesaLabel').querySelector('span').textContent = '-- Pilih Kecamatan Terlebih Dahulu --';
+
+            clearSelectedFoto();
 
             document.getElementById('formTitle').innerHTML = `<span>📝</span> Formulir Biodata`;
             document.getElementById('btnSubmit').textContent = 'Simpan Data Biodata';
