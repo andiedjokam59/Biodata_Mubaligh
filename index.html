@@ -487,14 +487,39 @@
                                 </div>
                             </div>
                             <div class="space-y-2 dark:bg-slate-950/50 bg-slate-50/80 p-3 rounded-xl dark:border-slate-800 border-slate-200 border">
-                                <label class="block dark:text-slate-400 text-slate-600">Materi Khatam:</label>
+                                <label class="block dark:text-slate-400 text-slate-600 font-semibold">Materi Khatam:</label>
                                 <label class="flex items-center gap-2 dark:text-slate-200 text-slate-700">
                                     <input type="checkbox" id="materi_quran_himpunan" class="rounded bg-slate-800 border-slate-700 text-sky-500 w-4 h-4">
                                     <span>Qur'an + Himpunan</span>
                                 </label>
-                                <div class="flex items-center gap-2">
-                                    <input type="checkbox" id="materi_hadist_besar" class="rounded bg-slate-800 border-slate-700 text-sky-500 w-4 h-4">
-                                    <input type="text" id="materi_hadist_besar_detail" placeholder="Detail Hadist Besar..." class="flex-1 dark:bg-slate-950/80 bg-white dark:border-slate-800 border-slate-300 border rounded-lg p-1.5 dark:text-slate-100 text-slate-800 outline-none capitalize">
+                                <div class="space-y-1.5 pt-1 border-t dark:border-slate-800/80 border-slate-200/80">
+                                    <p class="text-[10px] font-bold text-sky-500 uppercase tracking-wider">Kutubus Sittah</p>
+                                    <div class="grid grid-cols-1 gap-1.5">
+                                        <label class="flex items-center gap-2 dark:text-slate-200 text-slate-700">
+                                            <input type="checkbox" id="hadis_shahih_bukhari" class="rounded bg-slate-800 border-slate-700 text-sky-500 w-4 h-4">
+                                            <span>Shahih Bukhari</span>
+                                        </label>
+                                        <label class="flex items-center gap-2 dark:text-slate-200 text-slate-700">
+                                            <input type="checkbox" id="hadis_shahih_muslim" class="rounded bg-slate-800 border-slate-700 text-sky-500 w-4 h-4">
+                                            <span>Shahih Muslim</span>
+                                        </label>
+                                        <label class="flex items-center gap-2 dark:text-slate-200 text-slate-700">
+                                            <input type="checkbox" id="hadis_abu_dawud" class="rounded bg-slate-800 border-slate-700 text-sky-500 w-4 h-4">
+                                            <span>Sunan Abu Dawud</span>
+                                        </label>
+                                        <label class="flex items-center gap-2 dark:text-slate-200 text-slate-700">
+                                            <input type="checkbox" id="hadis_at_tirmidzi" class="rounded bg-slate-800 border-slate-700 text-sky-500 w-4 h-4">
+                                            <span>Sunan At-Tirmidzi</span>
+                                        </label>
+                                        <label class="flex items-center gap-2 dark:text-slate-200 text-slate-700">
+                                            <input type="checkbox" id="hadis_an_nasai" class="rounded bg-slate-800 border-slate-700 text-sky-500 w-4 h-4">
+                                            <span>Sunan An-Nasa'i</span>
+                                        </label>
+                                        <label class="flex items-center gap-2 dark:text-slate-200 text-slate-700">
+                                            <input type="checkbox" id="hadis_ibnu_majah" class="rounded bg-slate-800 border-slate-700 text-sky-500 w-4 h-4">
+                                            <span>Sunan Ibnu Majah</span>
+                                        </label>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -516,12 +541,14 @@
                                 </div>
                             </div>
                             <div>
-                                <label class="block dark:text-slate-400 text-slate-600 mb-1">Alamat Lengkap ORTU</label>
+                                <div class="flex justify-between items-center mb-1">
+                                    <label class="block dark:text-slate-400 text-slate-600">Alamat Lengkap ORTU</label>
+                                    <button type="button" onclick="copyDomisiliToOrtu()" class="px-2.5 py-1 bg-sky-500/15 hover:bg-sky-500/25 text-sky-500 border border-sky-500/30 rounded-lg text-[10px] font-bold flex items-center gap-1 active:scale-95 transition-all">
+                                        <span>📋</span>
+                                        <span>Sama Domisili</span>
+                                    </button>
+                                </div>
                                 <input type="text" id="alamat_orang_tua" class="w-full dark:bg-slate-950/70 bg-white/80 dark:border-slate-800 border-slate-300 border rounded-xl p-2.5 dark:text-slate-100 text-slate-800 outline-none focus:border-sky-500 capitalize">
-                            </div>
-                            <div>
-                                <label class="block dark:text-slate-400 text-slate-600 mb-1">No. Telp/HP ORTU</label>
-                                <input type="text" id="no_telp_orang_tua" class="w-full dark:bg-slate-950/70 bg-white/80 dark:border-slate-800 border-slate-300 border rounded-xl p-2.5 dark:text-slate-100 text-slate-800 outline-none focus:border-sky-500">
                             </div>
                         </div>
 
@@ -630,8 +657,13 @@
             <div class="grid grid-cols-[180px_10px_1fr] items-start"><span class="font-medium">9. Tugasan Yang Ke</span><span>:</span><span><span id="view_tugasan_ke"></span> &nbsp;|&nbsp; <strong>Daerah:</strong> <span id="view_daerah_tugasan"></span></span></div>
             <p class="font-medium mt-2 mb-1">10. Materi Yang Dikhatamkan:</p>
             <div class="ml-4 space-y-1 border-l-2 border-slate-300 pl-3">
-                <div class="grid grid-cols-[160px_10px_1fr] items-center"><span>- Qur'an + Himpunan</span><span>:</span><span id="view_quran"></span></div>
-                <div class="grid grid-cols-[160px_10px_1fr] items-center"><span>- Hadist Besar</span><span>:</span><span id="view_hadist"></span></div>
+                <div class="grid grid-cols-[180px_10px_1fr] items-center"><span>- Qur'an + Himpunan</span><span>:</span><span id="view_quran"></span></div>
+                <div class="grid grid-cols-[180px_10px_1fr] items-start"><span>- Shahih Bukhari</span><span>:</span><span id="view_hadis_bukhari"></span></div>
+                <div class="grid grid-cols-[180px_10px_1fr] items-start"><span>- Shahih Muslim</span><span>:</span><span id="view_hadis_muslim"></span></div>
+                <div class="grid grid-cols-[180px_10px_1fr] items-start"><span>- Sunan Abu Dawud</span><span>:</span><span id="view_hadis_abu_dawud"></span></div>
+                <div class="grid grid-cols-[180px_10px_1fr] items-start"><span>- Sunan At-Tirmidzi</span><span>:</span><span id="view_hadis_at_tirmidzi"></span></div>
+                <div class="grid grid-cols-[180px_10px_1fr] items-start"><span>- Sunan An-Nasa'i</span><span>:</span><span id="view_hadis_an_nasai"></span></div>
+                <div class="grid grid-cols-[180px_10px_1fr] items-start"><span>- Sunan Ibnu Majah</span><span>:</span><span id="view_hadis_ibnu_majah"></span></div>
             </div>
         </div>
 
@@ -885,7 +917,8 @@
 
         window.switchTab = (tabName, pushState = true) => {
             document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
-            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+            const targetTab = document.getElementById(`tab-${tabName}`);
+            if (targetTab) targetTab.classList.remove('hidden');
             window.scrollTo({ top: 0, behavior: 'smooth' });
 
             if (pushState && tabName !== 'home') {
@@ -928,16 +961,23 @@
             const topActivity = activityStack.pop();
 
             if (topActivity.type === 'modal') {
-                const el = document.getElementById(topActivity.id);
-                if (el) el.remove();
+                if (topActivity.id === 'customModal') {
+                    const customEl = document.getElementById('customModal');
+                    if (customEl) customEl.classList.add('hidden');
+                } else {
+                    const el = document.getElementById(topActivity.id);
+                    if (el) el.remove();
+                }
                 if (topActivity.onClose) topActivity.onClose();
             } else if (topActivity.type === 'tab') {
                 document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
                 const prevTab = activityStack.filter(a => a.type === 'tab').pop();
                 if (prevTab) {
-                    document.getElementById(`tab-${prevTab.name}`).classList.remove('hidden');
+                    const prevEl = document.getElementById(`tab-${prevTab.name}`);
+                    if (prevEl) prevEl.classList.remove('hidden');
                 } else {
-                    document.getElementById('tab-home').classList.remove('hidden');
+                    const homeEl = document.getElementById('tab-home');
+                    if (homeEl) homeEl.classList.remove('hidden');
                 }
             }
 
@@ -978,41 +1018,102 @@
             } else if (type === 'confirm') {
                 iconContainer.className = 'mx-auto mb-3 w-10 h-10 flex items-center justify-center rounded-full bg-amber-500/20 text-amber-500';
                 iconContainer.innerHTML = '!';
+            } else {
+                iconContainer.className = 'mx-auto mb-3 w-10 h-10 flex items-center justify-center rounded-full bg-sky-500/20 text-sky-500';
+                iconContainer.innerHTML = 'i';
             }
 
             if (type === 'confirm') {
                 const btnCancel = document.createElement('button');
+                btnCancel.type = 'button';
                 btnCancel.className = 'px-3 py-2 dark:bg-slate-800 bg-slate-200 text-slate-700 dark:text-slate-300 text-xs font-semibold rounded-xl flex-1 active:scale-95 transition-all';
                 btnCancel.textContent = 'Batal';
                 btnCancel.onclick = () => closeCustomModal();
 
                 const btnOk = document.createElement('button');
-                btnOk.className = 'px-3 py-2 bg-red-600 text-white text-xs font-semibold rounded-xl flex-1 active:scale-95 transition-all';
+                btnOk.type = 'button';
+                btnOk.className = 'px-3 py-2 bg-red-600 hover:bg-red-700 text-white text-xs font-semibold rounded-xl flex-1 active:scale-95 transition-all';
                 btnOk.textContent = 'Ya, Hapus';
-                btnOk.onclick = () => { closeCustomModal(); if (onConfirm) onConfirm(); };
+                btnOk.onclick = async () => {
+                    closeCustomModal(false);
+                    if (onConfirm) await onConfirm();
+                };
 
                 actionsEl.appendChild(btnCancel);
                 actionsEl.appendChild(btnOk);
             } else {
                 const btnOk = document.createElement('button');
-                btnOk.className = 'px-6 py-2 bg-sky-500 text-white text-xs font-semibold rounded-xl w-full active:scale-95 transition-all';
+                btnOk.type = 'button';
+                btnOk.className = 'px-6 py-2 bg-sky-500 hover:bg-sky-600 text-white text-xs font-semibold rounded-xl w-full active:scale-95 transition-all';
                 btnOk.textContent = 'OK';
                 btnOk.onclick = () => closeCustomModal();
                 actionsEl.appendChild(btnOk);
             }
 
-            const depth = (history.state ? history.state.depth : 0) + 1;
-            activityStack.push({ type: 'modal', id: 'customModal' });
-            history.pushState({ depth: depth, type: 'modal', id: 'customModal' }, "");
+            if (!activityStack.some(a => a.type === 'modal' && a.id === 'customModal')) {
+                const depth = (history.state ? history.state.depth : 0) + 1;
+                activityStack.push({ type: 'modal', id: 'customModal' });
+                history.pushState({ depth: depth, type: 'modal', id: 'customModal' }, "");
+            }
             modal.classList.remove('hidden');
         }
 
-        window.closeCustomModal = () => {
+        window.closeCustomModal = (triggerHistoryBack = true) => {
             const modal = document.getElementById('customModal');
-            if (!modal.classList.contains('hidden')) {
-                modal.classList.add('hidden');
-                closeCurrentActivity(true);
+            if (!modal) return;
+            modal.classList.add('hidden');
+
+            const idx = activityStack.findIndex(a => a.type === 'modal' && a.id === 'customModal');
+            if (idx !== -1) {
+                const isTop = idx === activityStack.length - 1;
+                activityStack.splice(idx, 1);
+                if (triggerHistoryBack && isTop) {
+                    isBackProcessing = true;
+                    history.back();
+                }
             }
+        };
+
+        window.deleteData = (id) => {
+            const item = dataList.find(d => String(d.id) === String(id));
+            const namaTarget = item && item.nama_lengkap ? ` (${toTitleCase(item.nama_lengkap)})` : '';
+
+            showModal({
+                type: 'confirm',
+                title: 'Konfirmasi Hapus',
+                message: `Hapus data biodata${namaTarget} ini secara permanen?`,
+                onConfirm: async () => {
+                    showSaveLoading();
+                    try {
+                        const { error } = await supabase
+                            .from('muballigh_biodata')
+                            .delete()
+                            .eq('id', id);
+
+                        if (error) throw error;
+
+                        dataList = dataList.filter(d => String(d.id) !== String(id));
+                        updateDashboardStats();
+                        renderDesaSebaran();
+                        renderRecentPersons();
+                        applyFilter();
+
+                        hideSaveLoading();
+                        showModal({
+                            type: 'success',
+                            title: 'Berhasil Dihapus',
+                            message: 'Data biodata berhasil dihapus.'
+                        });
+                    } catch (err) {
+                        hideSaveLoading();
+                        showModal({
+                            type: 'error',
+                            title: 'Gagal Menghapus',
+                            message: err && err.message ? err.message : String(err)
+                        });
+                    }
+                }
+            });
         };
 
         function toTitleCase(str) {
@@ -1148,7 +1249,7 @@
                             <p class="text-[10px] text-sky-500 font-semibold truncate">Klp: ${toTitleCase(item.penempatan_kelompok) || '-'}</p>
                             <p class="text-[9px] text-slate-400">Asal: ${toTitleCase(item.daerah_asal) || '-'}</p>
                         </div>
-                        <button onclick="viewData('${item.id}')" class="px-2.5 py-1.5 bg-sky-500 text-white text-[10px] font-bold rounded-xl active:scale-95 transition-all shrink-0 shadow-sm">
+                        <button type="button" onclick="viewData('${item.id}')" class="px-2.5 py-1.5 bg-sky-500 text-white text-[10px] font-bold rounded-xl active:scale-95 transition-all shrink-0 shadow-sm">
                             Detail
                         </button>
                     </div>
@@ -1161,10 +1262,13 @@
                         <h3 class="text-sm font-bold text-emerald-500 flex items-center gap-1.5">
                             <span>🟢</span> Personil Tugas Aktif (${aktifList.length})
                         </h3>
-                        <button onclick="closeCurrentActivity()" class="text-slate-400 hover:text-slate-200 text-sm font-bold px-2 py-1">✕</button>
+                        <button type="button" onclick="closeCurrentActivity()" class="text-slate-400 hover:text-slate-200 text-sm font-bold px-2 py-1">✕</button>
                     </div>
                     <div class="space-y-2.5 max-h-[60vh] overflow-y-auto pr-1">
                         ${itemsHTML}
+                    </div>
+                    <div class="pt-1 border-t dark:border-slate-800 border-slate-200 flex justify-end">
+                        <button type="button" onclick="closeCurrentActivity()" class="px-4 py-2 dark:bg-slate-800 bg-slate-200 text-slate-700 dark:text-slate-300 text-xs font-semibold rounded-xl active:scale-95 transition-all">Tutup</button>
                     </div>
                 </div>
             `;
@@ -1203,12 +1307,12 @@
                         <h3 class="text-sm font-bold text-amber-500 flex items-center gap-1.5">
                             <span>🟡</span> Muballigh Purna Tugas (${purnaList.length})
                         </h3>
-                        <button onclick="closeCurrentActivity()" class="text-slate-400 hover:text-slate-200 text-sm font-bold px-2 py-1">✕</button>
+                        <button type="button" onclick="closeCurrentActivity()" class="text-slate-400 hover:text-slate-200 text-sm font-bold px-2 py-1">✕</button>
                     </div>
 
                     <div class="flex gap-2">
                         <input type="text" id="purnaSearchInput" value="${kw}" placeholder="Filter nama/no. induk..." oninput="updateModalPurnaDOM(this.value)" class="flex-1 dark:bg-slate-950 bg-slate-100 border dark:border-slate-800 border-slate-300 rounded-xl p-2 text-xs outline-none">
-                        <button onclick="exportPurnaOnly()" title="Ekspor Khusus Purna" class="px-3 py-2 bg-amber-500 text-white rounded-xl text-xs font-bold active:scale-95 transition-all shrink-0 flex items-center gap-1">
+                        <button type="button" onclick="exportPurnaOnly()" title="Ekspor Khusus Purna" class="px-3 py-2 bg-amber-500 text-white rounded-xl text-xs font-bold active:scale-95 transition-all shrink-0 flex items-center gap-1">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
                             <span>Ekspor</span>
                         </button>
@@ -1216,6 +1320,10 @@
 
                     <div id="purnaListContainer" class="space-y-2.5 max-h-[50vh] overflow-y-auto pr-1">
                         ${itemsHTML}
+                    </div>
+
+                    <div class="pt-1 border-t dark:border-slate-800 border-slate-200 flex justify-end">
+                        <button type="button" onclick="closeCurrentActivity()" class="px-4 py-2 dark:bg-slate-800 bg-slate-200 text-slate-700 dark:text-slate-300 text-xs font-semibold rounded-xl active:scale-95 transition-all">Tutup</button>
                     </div>
                 </div>
             `;
@@ -1318,10 +1426,13 @@
                         <h3 class="text-sm font-bold text-rose-500 flex items-center gap-1.5">
                             <span>🔴</span> Rincian Kelompok Kosong (${totalKosong})
                         </h3>
-                        <button onclick="closeCurrentActivity()" class="text-slate-400 hover:text-slate-200 text-sm font-bold px-2 py-1">✕</button>
+                        <button type="button" onclick="closeCurrentActivity()" class="text-slate-400 hover:text-slate-200 text-sm font-bold px-2 py-1">✕</button>
                     </div>
                     <div class="space-y-3 max-h-[60vh] overflow-y-auto pr-1">
                         ${emptyDesaHTML}
+                    </div>
+                    <div class="pt-1 border-t dark:border-slate-800 border-slate-200 flex justify-end">
+                        <button type="button" onclick="closeCurrentActivity()" class="px-4 py-2 dark:bg-slate-800 bg-slate-200 text-slate-700 dark:text-slate-300 text-xs font-semibold rounded-xl active:scale-95 transition-all">Tutup</button>
                     </div>
                 </div>
             `;
@@ -1331,11 +1442,17 @@
         window.openFilterStatusModal = () => {
             const html = `
                 <div class="space-y-3">
-                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 border-b dark:border-slate-800 border-slate-200 pb-2">Pilih Filter Status</h3>
+                    <div class="flex justify-between items-center border-b dark:border-slate-800 border-slate-200 pb-2">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Pilih Filter Status</h3>
+                        <button type="button" onclick="closeCurrentActivity()" class="text-slate-400 hover:text-slate-200 text-sm font-bold px-2 py-1">✕</button>
+                    </div>
                     <div class="space-y-1.5">
-                        <button onclick="selectFilterStatus('')" class="w-full text-left p-2.5 rounded-xl text-xs font-medium hover:bg-sky-500/10 hover:text-sky-500 ${selectedFilterStatus === '' ? 'bg-sky-500/15 text-sky-500 font-bold' : ''}">-- Semua Status --</button>
-                        <button onclick="selectFilterStatus('AKTIF')" class="w-full text-left p-2.5 rounded-xl text-xs font-medium hover:bg-emerald-500/10 hover:text-emerald-500 ${selectedFilterStatus === 'AKTIF' ? 'bg-emerald-500/15 text-emerald-500 font-bold' : ''}">🟢 Tugas Aktif</button>
-                        <button onclick="selectFilterStatus('PURNA')" class="w-full text-left p-2.5 rounded-xl text-xs font-medium hover:bg-amber-500/10 hover:text-amber-500 ${selectedFilterStatus === 'PURNA' ? 'bg-amber-500/15 text-amber-500 font-bold' : ''}">🟡 Purna Tugas</button>
+                        <button type="button" onclick="selectFilterStatus('')" class="w-full text-left p-2.5 rounded-xl text-xs font-medium hover:bg-sky-500/10 hover:text-sky-500 ${selectedFilterStatus === '' ? 'bg-sky-500/15 text-sky-500 font-bold' : ''}">-- Semua Status --</button>
+                        <button type="button" onclick="selectFilterStatus('AKTIF')" class="w-full text-left p-2.5 rounded-xl text-xs font-medium hover:bg-emerald-500/10 hover:text-emerald-500 ${selectedFilterStatus === 'AKTIF' ? 'bg-emerald-500/15 text-emerald-500 font-bold' : ''}">🟢 Tugas Aktif</button>
+                        <button type="button" onclick="selectFilterStatus('PURNA')" class="w-full text-left p-2.5 rounded-xl text-xs font-medium hover:bg-amber-500/10 hover:text-amber-500 ${selectedFilterStatus === 'PURNA' ? 'bg-amber-500/15 text-amber-500 font-bold' : ''}">🟡 Purna Tugas</button>
+                    </div>
+                    <div class="pt-1 border-t dark:border-slate-800 border-slate-200 flex justify-end">
+                        <button type="button" onclick="closeCurrentActivity()" class="px-4 py-2 dark:bg-slate-800 bg-slate-200 text-slate-700 dark:text-slate-300 text-xs font-semibold rounded-xl active:scale-95 transition-all">Tutup</button>
                     </div>
                 </div>
             `;
@@ -1352,17 +1469,23 @@
 
         window.openFilterTahunModal = () => {
             const list = [...new Set(dataList.map(d => getYear(d.tanggal_mulai_tugas)).filter(Boolean))].sort((a,b) => b - a);
-            let itemsHTML = `<button onclick="selectFilterTahun('')" class="w-full text-left p-2.5 rounded-xl text-xs font-medium hover:bg-sky-500/10 hover:text-sky-500 ${selectedFilterTahun === '' ? 'bg-sky-500/15 text-sky-500 font-bold' : ''}">-- Semua Tahun --</button>`;
+            let itemsHTML = `<button type="button" onclick="selectFilterTahun('')" class="w-full text-left p-2.5 rounded-xl text-xs font-medium hover:bg-sky-500/10 hover:text-sky-500 ${selectedFilterTahun === '' ? 'bg-sky-500/15 text-sky-500 font-bold' : ''}">-- Semua Tahun --</button>`;
 
             list.forEach(y => {
-                itemsHTML += `<button onclick="selectFilterTahun('${y}')" class="w-full text-left p-2.5 rounded-xl text-xs font-medium hover:bg-sky-500/10 hover:text-sky-500 ${selectedFilterTahun == y ? 'bg-sky-500/15 text-sky-500 font-bold' : ''}">Tahun ${y}</button>`;
+                itemsHTML += `<button type="button" onclick="selectFilterTahun('${y}')" class="w-full text-left p-2.5 rounded-xl text-xs font-medium hover:bg-sky-500/10 hover:text-sky-500 ${selectedFilterTahun == y ? 'bg-sky-500/15 text-sky-500 font-bold' : ''}">Tahun ${y}</button>`;
             });
 
             const html = `
                 <div class="space-y-3">
-                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 border-b dark:border-slate-800 border-slate-200 pb-2">Pilih Filter Tahun</h3>
+                    <div class="flex justify-between items-center border-b dark:border-slate-800 border-slate-200 pb-2">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Pilih Filter Tahun</h3>
+                        <button type="button" onclick="closeCurrentActivity()" class="text-slate-400 hover:text-slate-200 text-sm font-bold px-2 py-1">✕</button>
+                    </div>
                     <div class="space-y-1.5 max-h-[50vh] overflow-y-auto">
                         ${itemsHTML}
+                    </div>
+                    <div class="pt-1 border-t dark:border-slate-800 border-slate-200 flex justify-end">
+                        <button type="button" onclick="closeCurrentActivity()" class="px-4 py-2 dark:bg-slate-800 bg-slate-200 text-slate-700 dark:text-slate-300 text-xs font-semibold rounded-xl active:scale-95 transition-all">Tutup</button>
                     </div>
                 </div>
             `;
@@ -1379,10 +1502,16 @@
         window.openFormStatusModal = () => {
             const html = `
                 <div class="space-y-3">
-                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 border-b dark:border-slate-800 border-slate-200 pb-2">Pilih Status Tugasan</h3>
+                    <div class="flex justify-between items-center border-b dark:border-slate-800 border-slate-200 pb-2">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Pilih Status Tugasan</h3>
+                        <button type="button" onclick="closeCurrentActivity()" class="text-slate-400 hover:text-slate-200 text-sm font-bold px-2 py-1">✕</button>
+                    </div>
                     <div class="space-y-1.5">
                         <button type="button" onclick="selectFormStatus('AKTIF')" class="w-full text-left p-2.5 rounded-xl text-xs font-medium hover:bg-emerald-500/10 hover:text-emerald-500 ${selectedFormStatus === 'AKTIF' ? 'bg-emerald-500/15 text-emerald-500 font-bold' : ''}">🟢 AKTIF (Sedang Bertugas)</button>
                         <button type="button" onclick="selectFormStatus('PURNA')" class="w-full text-left p-2.5 rounded-xl text-xs font-medium hover:bg-amber-500/10 hover:text-amber-500 ${selectedFormStatus === 'PURNA' ? 'bg-amber-500/15 text-amber-500 font-bold' : ''}">🟡 PURNA (Sudah Selesai Tugas)</button>
+                    </div>
+                    <div class="pt-1 border-t dark:border-slate-800 border-slate-200 flex justify-end">
+                        <button type="button" onclick="closeCurrentActivity()" class="px-4 py-2 dark:bg-slate-800 bg-slate-200 text-slate-700 dark:text-slate-300 text-xs font-semibold rounded-xl active:scale-95 transition-all">Tutup</button>
                     </div>
                 </div>
             `;
@@ -1403,9 +1532,15 @@
 
             const html = `
                 <div class="space-y-3">
-                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 border-b dark:border-slate-800 border-slate-200 pb-2">Pilih Desa Penempatan</h3>
+                    <div class="flex justify-between items-center border-b dark:border-slate-800 border-slate-200 pb-2">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Pilih Desa Penempatan</h3>
+                        <button type="button" onclick="closeCurrentActivity()" class="text-slate-400 hover:text-slate-200 text-sm font-bold px-2 py-1">✕</button>
+                    </div>
                     <div class="space-y-1.5">
                         ${itemsHTML}
+                    </div>
+                    <div class="pt-1 border-t dark:border-slate-800 border-slate-200 flex justify-end">
+                        <button type="button" onclick="closeCurrentActivity()" class="px-4 py-2 dark:bg-slate-800 bg-slate-200 text-slate-700 dark:text-slate-300 text-xs font-semibold rounded-xl active:scale-95 transition-all">Tutup</button>
                     </div>
                 </div>
             `;
@@ -1431,9 +1566,15 @@
 
             const html = `
                 <div class="space-y-3">
-                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 border-b dark:border-slate-800 border-slate-200 pb-2">Pilih Kelompok (${selectedFormDesa})</h3>
+                    <div class="flex justify-between items-center border-b dark:border-slate-800 border-slate-200 pb-2">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Pilih Kelompok (${selectedFormDesa})</h3>
+                        <button type="button" onclick="closeCurrentActivity()" class="text-slate-400 hover:text-slate-200 text-sm font-bold px-2 py-1">✕</button>
+                    </div>
                     <div class="space-y-1.5 max-h-[50vh] overflow-y-auto">
                         ${itemsHTML}
+                    </div>
+                    <div class="pt-1 border-t dark:border-slate-800 border-slate-200 flex justify-end">
+                        <button type="button" onclick="closeCurrentActivity()" class="px-4 py-2 dark:bg-slate-800 bg-slate-200 text-slate-700 dark:text-slate-300 text-xs font-semibold rounded-xl active:scale-95 transition-all">Tutup</button>
                     </div>
                 </div>
             `;
@@ -1512,17 +1653,23 @@
         };
 
         window.openExpDesaModal = () => {
-            let itemsHTML = `<button onclick="selectExpDesa('')" class="w-full text-left p-2.5 rounded-xl text-xs font-medium hover:bg-sky-500/10 hover:text-sky-500 ${selectedExpDesa === '' ? 'bg-sky-500/15 text-sky-500 font-bold' : ''}">-- Semua Desa --</button>`;
+            let itemsHTML = `<button type="button" onclick="selectExpDesa('')" class="w-full text-left p-2.5 rounded-xl text-xs font-medium hover:bg-sky-500/10 hover:text-sky-500 ${selectedExpDesa === '' ? 'bg-sky-500/15 text-sky-500 font-bold' : ''}">-- Semua Desa --</button>`;
 
             Object.keys(MASTER_DESA).forEach(desa => {
-                itemsHTML += `<button onclick="selectExpDesa('${desa}')" class="w-full text-left p-2.5 rounded-xl text-xs font-medium hover:bg-sky-500/10 hover:text-sky-500 ${selectedExpDesa === desa ? 'bg-sky-500/15 text-sky-500 font-bold' : ''}">${desa}</button>`;
+                itemsHTML += `<button type="button" onclick="selectExpDesa('${desa}')" class="w-full text-left p-2.5 rounded-xl text-xs font-medium hover:bg-sky-500/10 hover:text-sky-500 ${selectedExpDesa === desa ? 'bg-sky-500/15 text-sky-500 font-bold' : ''}">${desa}</button>`;
             });
 
             const html = `
                 <div class="space-y-3">
-                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 border-b dark:border-slate-800 border-slate-200 pb-2">Pilih Filter Desa Ekspor</h3>
+                    <div class="flex justify-between items-center border-b dark:border-slate-800 border-slate-200 pb-2">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Pilih Filter Desa Ekspor</h3>
+                        <button type="button" onclick="closeCurrentActivity()" class="text-slate-400 hover:text-slate-200 text-sm font-bold px-2 py-1">✕</button>
+                    </div>
                     <div class="space-y-1.5">
                         ${itemsHTML}
+                    </div>
+                    <div class="pt-1 border-t dark:border-slate-800 border-slate-200 flex justify-end">
+                        <button type="button" onclick="closeCurrentActivity()" class="px-4 py-2 dark:bg-slate-800 bg-slate-200 text-slate-700 dark:text-slate-300 text-xs font-semibold rounded-xl active:scale-95 transition-all">Tutup</button>
                     </div>
                 </div>
             `;
@@ -1548,17 +1695,23 @@
                 availableKelompok.sort((a, b) => a.localeCompare(b, 'id'));
             }
 
-            let itemsHTML = `<button onclick="selectExpKelompok('')" class="w-full text-left p-2.5 rounded-xl text-xs font-medium hover:bg-sky-500/10 hover:text-sky-500 ${selectedExpKelompok === '' ? 'bg-sky-500/15 text-sky-500 font-bold' : ''}">-- Semua Kelompok --</button>`;
+            let itemsHTML = `<button type="button" onclick="selectExpKelompok('')" class="w-full text-left p-2.5 rounded-xl text-xs font-medium hover:bg-sky-500/10 hover:text-sky-500 ${selectedExpKelompok === '' ? 'bg-sky-500/15 text-sky-500 font-bold' : ''}">-- Semua Kelompok --</button>`;
 
             availableKelompok.forEach(klp => {
-                itemsHTML += `<button onclick="selectExpKelompok('${klp}')" class="w-full text-left p-2.5 rounded-xl text-xs font-medium hover:bg-sky-500/10 hover:text-sky-500 ${selectedExpKelompok === klp ? 'bg-sky-500/15 text-sky-500 font-bold' : ''}">${klp}</button>`;
+                itemsHTML += `<button type="button" onclick="selectExpKelompok('${klp}')" class="w-full text-left p-2.5 rounded-xl text-xs font-medium hover:bg-sky-500/10 hover:text-sky-500 ${selectedExpKelompok === klp ? 'bg-sky-500/15 text-sky-500 font-bold' : ''}">${klp}</button>`;
             });
 
             const html = `
                 <div class="space-y-3">
-                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 border-b dark:border-slate-800 border-slate-200 pb-2">Pilih Filter Kelompok Ekspor</h3>
+                    <div class="flex justify-between items-center border-b dark:border-slate-800 border-slate-200 pb-2">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Pilih Filter Kelompok Ekspor</h3>
+                        <button type="button" onclick="closeCurrentActivity()" class="text-slate-400 hover:text-slate-200 text-sm font-bold px-2 py-1">✕</button>
+                    </div>
                     <div class="space-y-1.5 max-h-[50vh] overflow-y-auto">
                         ${itemsHTML}
+                    </div>
+                    <div class="pt-1 border-t dark:border-slate-800 border-slate-200 flex justify-end">
+                        <button type="button" onclick="closeCurrentActivity()" class="px-4 py-2 dark:bg-slate-800 bg-slate-200 text-slate-700 dark:text-slate-300 text-xs font-semibold rounded-xl active:scale-95 transition-all">Tutup</button>
                     </div>
                 </div>
             `;
@@ -1693,8 +1846,26 @@
 
         document.getElementById('searchInput').addEventListener('input', applyFilter);
 
+		window.copyDomisiliToOrtu = () => {
+			const parts = [
+				selectedAlamatDesa.name ? `Ds/Kel. ${toTitleCase(selectedAlamatDesa.name)}` : '',
+				document.getElementById('alamat_dusun').value.trim() ? `Dsn. ${toTitleCase(document.getElementById('alamat_dusun').value.trim())}` : '',
+				document.getElementById('alamat_rt_rw').value.trim() ? `RT/RW ${document.getElementById('alamat_rt_rw').value.trim()}` : '',
+				selectedAlamatKecamatan.name ? `Kec. ${toTitleCase(selectedAlamatKecamatan.name)}` : '',
+				selectedAlamatKabupaten.name ? `${toTitleCase(selectedAlamatKabupaten.name)}` : '',
+				selectedAlamatProvinsi.name ? `Prov. ${toTitleCase(selectedAlamatProvinsi.name)}` : ''
+			].filter(Boolean);
+
+			const hasil = parts.join(', ');
+			const ortuInput = document.getElementById('alamat_orang_tua');
+			if (ortuInput) {
+				ortuInput.value = hasil;
+				ortuInput.dispatchEvent(new Event('input', { bubbles: true }));
+			}
+		};
+
 		async function loadProvincesList() {
-			if (wilayahCache.provinces.length > 10 && wilayahCache._apiLoaded) return wilayahCache.provinces;
+			if (wilayahCache._apiLoaded) return wilayahCache.provinces;
 			try {
 				const res = await fetch('https://www.emsifa.com/api-wilayah-indonesia/api/provinces.json');
 				if (!res.ok) throw new Error('API Provinsi gagal');
@@ -1760,30 +1931,47 @@
 			return [];
 		}
 
-		function renderSearchableRegionModal(modalId, title, items, onSelectFnName, selectedName = '') {
-			const safeItems = JSON.stringify(items).replace(/"/g, '&quot;');
+		function setRegionModalItems(modalId, items) {
+			const modalEl = document.getElementById(modalId);
+			if (!modalEl) return;
+			const wrapper = modalEl.querySelector('[data-region-items]');
+			if (!wrapper) return;
+			wrapper.setAttribute('data-region-items', JSON.stringify(items || []));
+			const inputEl = wrapper.querySelector('input');
+			filterRegionModalList(inputEl || { value: '', closest: () => wrapper });
+		}
+
+		function renderSearchableRegionModal(modalId, title, items, onSelectFnName, selectedName = '', isLoadingInitial = false) {
+			const safeItems = JSON.stringify(items || []).replace(/"/g, '&quot;');
 			const html = `
 				<div class="space-y-3" data-region-items="${safeItems}" data-select-fn="${onSelectFnName}" data-selected="${selectedName.replace(/"/g, '&quot;')}">
 					<div class="flex justify-between items-center border-b dark:border-slate-800 border-slate-200 pb-2">
 						<h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">${title}</h3>
-						<button onclick="closeCurrentActivity()" class="text-slate-400 hover:text-slate-200 text-sm font-bold px-2 py-1">✕</button>
+						<button type="button" onclick="closeCurrentActivity()" class="text-slate-400 hover:text-slate-200 text-sm font-bold px-2 py-1">✕</button>
 					</div>
 					<input type="text" placeholder="Ketik untuk mencari..." oninput="filterRegionModalList(this)" class="w-full dark:bg-slate-950 bg-slate-100 border dark:border-slate-800 border-slate-300 rounded-xl p-2 text-xs outline-none focus:border-sky-500">
-					<div class="region-list-container space-y-1 max-h-[50vh] overflow-y-auto pr-1"></div>
+					<div class="region-list-container space-y-1 max-h-[50vh] overflow-y-auto pr-1">
+						${isLoadingInitial ? '<p class="text-xs text-slate-400 text-center py-4">Memuat daftar...</p>' : ''}
+					</div>
+					<div class="pt-1 border-t dark:border-slate-800 border-slate-200 flex justify-end">
+						<button type="button" onclick="closeCurrentActivity()" class="px-4 py-2 dark:bg-slate-800 bg-slate-200 text-slate-700 dark:text-slate-300 text-xs font-semibold rounded-xl active:scale-95 transition-all">Tutup</button>
+					</div>
 				</div>
 			`;
 			pushModalInstance(modalId, html);
-			setTimeout(() => {
-				const modalEl = document.getElementById(modalId);
-				const inputEl = modalEl ? modalEl.querySelector('input') : null;
-				if (inputEl) filterRegionModalList(inputEl);
-			}, 0);
+			if (!isLoadingInitial) {
+				setTimeout(() => {
+					const modalEl = document.getElementById(modalId);
+					const inputEl = modalEl ? modalEl.querySelector('input') : null;
+					if (inputEl) filterRegionModalList(inputEl);
+				}, 0);
+			}
 		}
 
 		window.filterRegionModalList = (inputEl) => {
-			const wrapper = inputEl.closest('[data-region-items]');
+			const wrapper = inputEl && inputEl.closest ? inputEl.closest('[data-region-items]') : null;
 			if (!wrapper) return;
-			const kw = (inputEl.value || '').toLowerCase().trim();
+			const kw = ((inputEl && inputEl.value) || '').toLowerCase().trim();
 			const items = JSON.parse(wrapper.getAttribute('data-region-items') || '[]');
 			const fnName = wrapper.getAttribute('data-select-fn');
 			const selectedName = wrapper.getAttribute('data-selected') || '';
@@ -1813,10 +2001,16 @@
 		window.openFormJenisKelaminModal = () => {
 			const html = `
 				<div class="space-y-3">
-					<h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 border-b dark:border-slate-800 border-slate-200 pb-2">Pilih Jenis Kelamin</h3>
+					<div class="flex justify-between items-center border-b dark:border-slate-800 border-slate-200 pb-2">
+						<h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Pilih Jenis Kelamin</h3>
+						<button type="button" onclick="closeCurrentActivity()" class="text-slate-400 hover:text-slate-200 text-sm font-bold px-2 py-1">✕</button>
+					</div>
 					<div class="space-y-1.5">
 						<button type="button" onclick="selectFormJenisKelamin('Laki-laki')" class="w-full text-left p-2.5 rounded-xl text-xs font-medium hover:bg-sky-500/10 hover:text-sky-500 ${selectedFormJenisKelamin === 'Laki-laki' ? 'bg-sky-500/15 text-sky-500 font-bold' : ''}">Laki-laki</button>
 						<button type="button" onclick="selectFormJenisKelamin('Perempuan')" class="w-full text-left p-2.5 rounded-xl text-xs font-medium hover:bg-sky-500/10 hover:text-sky-500 ${selectedFormJenisKelamin === 'Perempuan' ? 'bg-sky-500/15 text-sky-500 font-bold' : ''}">Perempuan</button>
+					</div>
+					<div class="pt-1 border-t dark:border-slate-800 border-slate-200 flex justify-end">
+						<button type="button" onclick="closeCurrentActivity()" class="px-4 py-2 dark:bg-slate-800 bg-slate-200 text-slate-700 dark:text-slate-300 text-xs font-semibold rounded-xl active:scale-95 transition-all">Tutup</button>
 					</div>
 				</div>
 			`;
@@ -1829,9 +2023,12 @@
 			closeCurrentActivity();
 		};
 
-		window.openAlamatProvinsiModal = async () => {
-			const provs = await loadProvincesList();
-			renderSearchableRegionModal('modal-alamat-provinsi', 'Pilih Provinsi', provs, 'selectAlamatProvinsi', selectedAlamatProvinsi.name);
+		window.openAlamatProvinsiModal = () => {
+			const cached = wilayahCache.provinces || [];
+			renderSearchableRegionModal('modal-alamat-provinsi', 'Pilih Provinsi', cached, 'selectAlamatProvinsi', selectedAlamatProvinsi.name, false);
+			if (!wilayahCache._apiLoaded) {
+				loadProvincesList().then(list => setRegionModalItems('modal-alamat-provinsi', list));
+			}
 		};
 
 		window.selectAlamatProvinsi = (id, name) => {
@@ -1845,14 +2042,18 @@
 			document.getElementById('btnAlamatKecamatanLabel').querySelector('span').textContent = '-- Pilih Kabupaten/Kota Terlebih Dahulu --';
 			document.getElementById('btnAlamatDesaLabel').querySelector('span').textContent = '-- Pilih Kecamatan Terlebih Dahulu --';
 			closeCurrentActivity();
+			loadRegenciesList(id);
 		};
 
-		window.openAlamatKabupatenModal = async () => {
+		window.openAlamatKabupatenModal = () => {
 			if (!selectedAlamatProvinsi.id) {
 				return showModal({ type: 'error', title: 'Pilih Provinsi', message: 'Silakan pilih Provinsi terlebih dahulu.' });
 			}
-			const regs = await loadRegenciesList(selectedAlamatProvinsi.id);
-			renderSearchableRegionModal('modal-alamat-kabupaten', `Kab/Kota (${selectedAlamatProvinsi.name})`, regs, 'selectAlamatKabupaten', selectedAlamatKabupaten.name);
+			const cached = wilayahCache.regencies[selectedAlamatProvinsi.id];
+			renderSearchableRegionModal('modal-alamat-kabupaten', `Kab/Kota (${selectedAlamatProvinsi.name})`, cached || [], 'selectAlamatKabupaten', selectedAlamatKabupaten.name, !cached);
+			if (!cached) {
+				loadRegenciesList(selectedAlamatProvinsi.id).then(list => setRegionModalItems('modal-alamat-kabupaten', list));
+			}
 		};
 
 		window.selectAlamatKabupaten = (id, name) => {
@@ -1864,14 +2065,18 @@
 			document.getElementById('btnAlamatKecamatanLabel').querySelector('span').textContent = '-- Pilih Kecamatan --';
 			document.getElementById('btnAlamatDesaLabel').querySelector('span').textContent = '-- Pilih Kecamatan Terlebih Dahulu --';
 			closeCurrentActivity();
+			loadDistrictsList(id);
 		};
 
-		window.openAlamatKecamatanModal = async () => {
+		window.openAlamatKecamatanModal = () => {
 			if (!selectedAlamatKabupaten.id) {
 				return showModal({ type: 'error', title: 'Pilih Kabupaten/Kota', message: 'Silakan pilih Kabupaten/Kota terlebih dahulu.' });
 			}
-			const dists = await loadDistrictsList(selectedAlamatKabupaten.id);
-			renderSearchableRegionModal('modal-alamat-kecamatan', `Kecamatan (${selectedAlamatKabupaten.name})`, dists, 'selectAlamatKecamatan', selectedAlamatKecamatan.name);
+			const cached = wilayahCache.districts[selectedAlamatKabupaten.id];
+			renderSearchableRegionModal('modal-alamat-kecamatan', `Kecamatan (${selectedAlamatKabupaten.name})`, cached || [], 'selectAlamatKecamatan', selectedAlamatKecamatan.name, !cached);
+			if (!cached) {
+				loadDistrictsList(selectedAlamatKabupaten.id).then(list => setRegionModalItems('modal-alamat-kecamatan', list));
+			}
 		};
 
 		window.selectAlamatKecamatan = (id, name) => {
@@ -1881,14 +2086,18 @@
 			document.getElementById('btnAlamatKecamatanLabel').querySelector('span').textContent = name;
 			document.getElementById('btnAlamatDesaLabel').querySelector('span').textContent = '-- Pilih Desa / Kelurahan --';
 			closeCurrentActivity();
+			loadVillagesList(id);
 		};
 
-		window.openAlamatDesaModal = async () => {
+		window.openAlamatDesaModal = () => {
 			if (!selectedAlamatKecamatan.id) {
 				return showModal({ type: 'error', title: 'Pilih Kecamatan', message: 'Silakan pilih Kecamatan terlebih dahulu.' });
 			}
-			const vills = await loadVillagesList(selectedAlamatKecamatan.id);
-			renderSearchableRegionModal('modal-alamat-desa', `Desa/Kelurahan (${selectedAlamatKecamatan.name})`, vills, 'selectAlamatDesa', selectedAlamatDesa.name);
+			const cached = wilayahCache.villages[selectedAlamatKecamatan.id];
+			renderSearchableRegionModal('modal-alamat-desa', `Desa/Kelurahan (${selectedAlamatKecamatan.name})`, cached || [], 'selectAlamatDesa', selectedAlamatDesa.name, !cached);
+			if (!cached) {
+				loadVillagesList(selectedAlamatKecamatan.id).then(list => setRegionModalItems('modal-alamat-desa', list));
+			}
 		};
 
 		window.selectAlamatDesa = (id, name) => {
@@ -2193,7 +2402,7 @@
         document.getElementById('biodataForm').addEventListener('submit', async (e) => {
             e.preventDefault();
             const btn = document.getElementById('btnSubmit');
-            const editId = document.getElementById('edit_id').value;
+            const editId = document.getElementById('edit_id')?.value || '';
 
             if (!selectedFormKelompok) {
                 return showModal({ type: 'error', title: 'Kelompok Kosong', message: 'Silakan pilih Desa dan Kelompok penempatan.' });
@@ -2203,8 +2412,9 @@
             showSaveLoading();
 
             try {
-                let fotoUrl = document.getElementById('existing_foto_url').value || null;
-                const file = document.getElementById('foto_input').files[0];
+                let fotoUrl = document.getElementById('existing_foto_url')?.value || null;
+                const fileInput = document.getElementById('foto_input');
+                const file = fileInput && fileInput.files ? fileInput.files[0] : null;
 
                 if (file) {
                     const comp = await imageCompression(file, { maxSizeMB: 0.15, maxWidthOrHeight: 800, useWebWorker: true });
@@ -2215,59 +2425,83 @@
                     fotoUrl = supabase.storage.from('foto-muballigh').getPublicUrl(fname).data.publicUrl;
                 }
 
+                const getVal = (id) => {
+                    const el = document.getElementById(id);
+                    return el ? el.value : '';
+                };
+                const getChk = (id) => {
+                    const el = document.getElementById(id);
+                    return el ? Boolean(el.checked) : false;
+                };
+
                 const payload = {
                     status_tugas: selectedFormStatus,
-                    nomor_induk: document.getElementById('nomor_induk').value.toUpperCase(),
-                    nama_lengkap: toTitleCase(document.getElementById('nama_lengkap').value),
-                    nama_panggilan: toTitleCase(document.getElementById('nama_panggilan').value),
+                    nomor_induk: getVal('nomor_induk').toUpperCase(),
+                    nama_lengkap: toTitleCase(getVal('nama_lengkap')),
+                    nama_panggilan: toTitleCase(getVal('nama_panggilan')),
                     jenis_kelamin: selectedFormJenisKelamin || null,
-                    tempat_lahir: toTitleCase(document.getElementById('tempat_lahir').value),
-                    tanggal_lahir: document.getElementById('tanggal_lahir').value || null,
+                    tempat_lahir: toTitleCase(getVal('tempat_lahir')),
+                    tanggal_lahir: getVal('tanggal_lahir') || null,
                     foto_url: fotoUrl,
                     alamat_provinsi: selectedAlamatProvinsi.name ? toTitleCase(selectedAlamatProvinsi.name) : '',
                     alamat_kabupaten: selectedAlamatKabupaten.name ? toTitleCase(selectedAlamatKabupaten.name) : '',
                     alamat_kecamatan: selectedAlamatKecamatan.name ? toTitleCase(selectedAlamatKecamatan.name) : '',
                     alamat_desa: selectedAlamatDesa.name ? toTitleCase(selectedAlamatDesa.name) : '',
-                    alamat_dusun: toTitleCase(document.getElementById('alamat_dusun').value),
-                    alamat_rt_rw: document.getElementById('alamat_rt_rw').value,
-                    pendidikan_terakhir: document.getElementById('pendidikan_terakhir').value.toUpperCase(),
-                    kelompok_asal: toTitleCase(document.getElementById('kelompok_asal').value),
-                    desa_asal: toTitleCase(document.getElementById('desa_asal').value),
-                    daerah_asal: toTitleCase(document.getElementById('daerah_asal').value),
-                    alumni_pondok: toTitleCase(document.getElementById('alumni_pondok').value),
-                    tugasan_ke: parseInt(document.getElementById('tugasan_ke').value) || 1,
-                    materi_quran_himpunan: document.getElementById('materi_quran_himpunan').checked,
-                    materi_hadist_besar: document.getElementById('materi_hadist_besar').checked,
-                    materi_hadist_besar_detail: toTitleCase(document.getElementById('materi_hadist_besar_detail').value),
-                    penyakit_diderita: toTitleCase(document.getElementById('penyakit_diderita').value),
-                    nama_ayah: toTitleCase(document.getElementById('nama_ayah').value),
-                    nama_ibu: toTitleCase(document.getElementById('nama_ibu').value),
-                    alamat_orang_tua: toTitleCase(document.getElementById('alamat_orang_tua').value),
-                    no_telp_orang_tua: document.getElementById('no_telp_orang_tua').value,
+                    alamat_dusun: toTitleCase(getVal('alamat_dusun')),
+                    alamat_rt_rw: getVal('alamat_rt_rw'),
+                    pendidikan_terakhir: getVal('pendidikan_terakhir').toUpperCase(),
+                    kelompok_asal: toTitleCase(getVal('kelompok_asal')),
+                    desa_asal: toTitleCase(getVal('desa_asal')),
+                    daerah_asal: toTitleCase(getVal('daerah_asal')),
+                    alumni_pondok: toTitleCase(getVal('alumni_pondok')),
+                    tugasan_ke: parseInt(getVal('tugasan_ke'), 10) || 1,
+                    materi_quran_himpunan: getChk('materi_quran_himpunan'),
+                    hadis_shahih_bukhari: getChk('hadis_shahih_bukhari'),
+                    hadis_shahih_muslim: getChk('hadis_shahih_muslim'),
+                    hadis_abu_dawud: getChk('hadis_abu_dawud'),
+                    hadis_at_tirmidzi: getChk('hadis_at_tirmidzi'),
+                    hadis_an_nasai: getChk('hadis_an_nasai'),
+                    hadis_ibnu_majah: getChk('hadis_ibnu_majah'),
+                    penyakit_diderita: toTitleCase(getVal('penyakit_diderita')),
+                    nama_ayah: toTitleCase(getVal('nama_ayah')),
+                    nama_ibu: toTitleCase(getVal('nama_ibu')),
+                    alamat_orang_tua: toTitleCase(getVal('alamat_orang_tua')),
+                    no_telp_orang_tua: getVal('no_telp_orang_tua'),
                     penempatan_kelompok: selectedFormKelompok,
-                    tanggal_mulai_tugas: document.getElementById('tanggal_mulai_tugas').value || null,
-                    tanggal_selesai_tugas: document.getElementById('tanggal_selesai_tugas').value || null
+                    tanggal_mulai_tugas: getVal('tanggal_mulai_tugas') || null,
+                    tanggal_selesai_tugas: getVal('tanggal_selesai_tugas') || null
                 };
 
-                if (editId) {
+                let successMsg = 'Data berhasil ditambahkan.';
+                const isEditing = Boolean(editId);
+                if (isEditing) {
                     const { error } = await supabase.from('muballigh_biodata').update(payload).eq('id', editId);
                     if (error) throw error;
-                    hideSaveLoading();
-                    showModal({ type: 'success', title: 'Berhasil', message: 'Data berhasil diperbarui.' });
+                    successMsg = 'Data berhasil diperbarui.';
                 } else {
                     const { error } = await supabase.from('muballigh_biodata').insert([payload]);
                     if (error) throw error;
-                    hideSaveLoading();
-                    showModal({ type: 'success', title: 'Berhasil', message: 'Data berhasil ditambahkan.' });
+                    successMsg = 'Data berhasil ditambahkan.';
                 }
 
                 resetForm();
                 await fetchBiodata();
-                switchTab('daftar');
 
-            } catch (err) {
+                if (isEditing) {
+                    // Bersihkan entri tab 'input' dari stack lalu tampilkan 'daftar'
+                    activityStack = activityStack.filter(act => !(act.type === 'tab' && act.name === 'input'));
+                    if (!activityStack.some(act => act.type === 'tab' && act.name === 'daftar')) {
+                        const depth = (history.state ? history.state.depth : 0) + 1;
+                        activityStack.push({ type: 'tab', name: 'daftar' });
+                        history.pushState({ depth: depth, type: 'tab', name: 'daftar' }, "");
+                    }
+                    switchTab('daftar', false);
+                } else {
+                    switchTab('daftar');
+                }
+
                 hideSaveLoading();
-                showModal({ type: 'error', title: 'Gagal', message: err.message });
+                showModal({ type: 'success', title: 'Berhasil', message: successMsg });
             } finally {
                 hideSaveLoading();
                 btn.disabled = false;
@@ -2301,7 +2535,12 @@
             document.getElementById('view_daerah_tugasan').textContent = 'Tawangmangu';
 
             document.getElementById('view_quran').textContent = item.materi_quran_himpunan ? '☑ Ya' : '☐ Tidak';
-            document.getElementById('view_hadist').textContent = item.materi_hadist_besar ? `☑ Ya (${toTitleCase(item.materi_hadist_besar_detail) || '-'})` : '☐ Tidak';
+            document.getElementById('view_hadis_bukhari').textContent = item.hadis_shahih_bukhari ? '☑ Ya' : '☐ Tidak';
+            document.getElementById('view_hadis_muslim').textContent = item.hadis_shahih_muslim ? '☑ Ya' : '☐ Tidak';
+            document.getElementById('view_hadis_abu_dawud').textContent = item.hadis_abu_dawud ? '☑ Ya' : '☐ Tidak';
+            document.getElementById('view_hadis_at_tirmidzi').textContent = item.hadis_at_tirmidzi ? '☑ Ya' : '☐ Tidak';
+            document.getElementById('view_hadis_an_nasai').textContent = item.hadis_an_nasai ? '☑ Ya' : '☐ Tidak';
+            document.getElementById('view_hadis_ibnu_majah').textContent = item.hadis_ibnu_majah ? '☑ Ya' : '☐ Tidak';
 
             document.getElementById('view_penyakit').textContent = toTitleCase(item.penyakit_diderita) || 'Tidak ada';
             document.getElementById('view_ayah').textContent = toTitleCase(item.nama_ayah) || '-';
@@ -2401,19 +2640,35 @@
         };
 
         window.editData = (id) => {
-            const item = dataList.find(d => d.id === id);
+            const item = dataList.find(d => String(d.id) === String(id));
             if (!item) return;
 
-            document.getElementById('edit_id').value = item.id;
-            document.getElementById('existing_foto_url').value = item.foto_url || '';
+            const setVal = (elId, val) => {
+                const el = document.getElementById(elId);
+                if (el) el.value = val ?? '';
+            };
+            const setChk = (elId, checked) => {
+                const el = document.getElementById(elId);
+                if (el) el.checked = Boolean(checked);
+            };
+            const setBtnLabel = (btnId, text) => {
+                const span = document.getElementById(btnId)?.querySelector('span');
+                if (span) span.textContent = text;
+            };
+
+            setVal('edit_id', item.id);
+            setVal('existing_foto_url', item.foto_url || '');
 
             selectedFormJenisKelamin = item.jenis_kelamin || '';
-            document.getElementById('btnFormJenisKelaminLabel').querySelector('span').textContent = selectedFormJenisKelamin || '-- Pilih Jenis Kelamin --';
+            setBtnLabel('btnFormJenisKelaminLabel', selectedFormJenisKelamin || '-- Pilih Jenis Kelamin --');
 
             selectedFormStatus = item.status_tugas || 'AKTIF';
-            document.getElementById('btnFormStatusLabel').querySelector('span').textContent = selectedFormStatus === 'AKTIF' ? '🟢 AKTIF (Sedang Bertugas)' : '🟡 PURNA (Sudah Selesai Tugas)';
+            setBtnLabel(
+                'btnFormStatusLabel',
+                selectedFormStatus === 'AKTIF' ? '🟢 AKTIF (Sedang Bertugas)' : '🟡 PURNA (Sudah Selesai Tugas)'
+            );
 
-            let foundDesa = "";
+            let foundDesa = '';
             Object.keys(MASTER_DESA).forEach(desa => {
                 if (MASTER_DESA[desa].includes(item.penempatan_kelompok)) foundDesa = desa;
             });
@@ -2421,8 +2676,13 @@
             if (foundDesa) {
                 selectedFormDesa = foundDesa;
                 selectedFormKelompok = item.penempatan_kelompok;
-                document.getElementById('btnFormDesaLabel').querySelector('span').textContent = foundDesa;
-                document.getElementById('btnFormKelompokLabel').querySelector('span').textContent = item.penempatan_kelompok;
+                setBtnLabel('btnFormDesaLabel', foundDesa);
+                setBtnLabel('btnFormKelompokLabel', item.penempatan_kelompok);
+            } else {
+                selectedFormDesa = '';
+                selectedFormKelompok = item.penempatan_kelompok || '';
+                setBtnLabel('btnFormDesaLabel', '-- Pilih Desa --');
+                setBtnLabel('btnFormKelompokLabel', selectedFormKelompok || '-- Pilih Desa Terlebih Dahulu --');
             }
 
             selectedAlamatProvinsi = { id: '', name: item.alamat_provinsi || '' };
@@ -2430,46 +2690,59 @@
             selectedAlamatKecamatan = { id: '', name: item.alamat_kecamatan || '' };
             selectedAlamatDesa = { id: '', name: item.alamat_desa || '' };
 
-            document.getElementById('btnAlamatProvinsiLabel').querySelector('span').textContent = selectedAlamatProvinsi.name || '-- Pilih Provinsi --';
-            document.getElementById('btnAlamatKabupatenLabel').querySelector('span').textContent = selectedAlamatKabupaten.name || '-- Pilih Provinsi Terlebih Dahulu --';
-            document.getElementById('btnAlamatKecamatanLabel').querySelector('span').textContent = selectedAlamatKecamatan.name || '-- Pilih Kabupaten/Kota Terlebih Dahulu --';
-            document.getElementById('btnAlamatDesaLabel').querySelector('span').textContent = selectedAlamatDesa.name || '-- Pilih Kecamatan Terlebih Dahulu --';
+            setBtnLabel('btnAlamatProvinsiLabel', selectedAlamatProvinsi.name || '-- Pilih Provinsi --');
+            setBtnLabel('btnAlamatKabupatenLabel', selectedAlamatKabupaten.name || '-- Pilih Provinsi Terlebih Dahulu --');
+            setBtnLabel('btnAlamatKecamatanLabel', selectedAlamatKecamatan.name || '-- Pilih Kabupaten/Kota Terlebih Dahulu --');
+            setBtnLabel('btnAlamatDesaLabel', selectedAlamatDesa.name || '-- Pilih Kecamatan Terlebih Dahulu --');
 
-            document.getElementById('alamat_dusun').value = item.alamat_dusun || '';
-            document.getElementById('alamat_rt_rw').value = item.alamat_rt_rw || '';
+            setVal('alamat_dusun', item.alamat_dusun || '');
+            setVal('alamat_rt_rw', item.alamat_rt_rw || '');
 
-            document.getElementById('nomor_induk').value = item.nomor_induk || '';
-            document.getElementById('nama_lengkap').value = item.nama_lengkap || '';
-            document.getElementById('nama_panggilan').value = item.nama_panggilan || '';
-            document.getElementById('tempat_lahir').value = item.tempat_lahir || '';
-            document.getElementById('tanggal_lahir').value = item.tanggal_lahir || '';
-            document.getElementById('pendidikan_terakhir').value = item.pendidikan_terakhir || '';
+            setVal('nomor_induk', item.nomor_induk || '');
+            setVal('nama_lengkap', item.nama_lengkap || '');
+            setVal('nama_panggilan', item.nama_panggilan || '');
+            setVal('tempat_lahir', item.tempat_lahir || '');
+            setVal('tanggal_lahir', item.tanggal_lahir || '');
+            setVal('pendidikan_terakhir', item.pendidikan_terakhir || '');
 
-            document.getElementById('kelompok_asal').value = item.kelompok_asal || '';
-            document.getElementById('desa_asal').value = item.desa_asal || '';
-            document.getElementById('daerah_asal').value = item.daerah_asal || '';
-            document.getElementById('alumni_pondok').value = item.alumni_pondok || '';
-            document.getElementById('tugasan_ke').value = item.tugasan_ke || 1;
+            setVal('kelompok_asal', item.kelompok_asal || '');
+            setVal('desa_asal', item.desa_asal || '');
+            setVal('daerah_asal', item.daerah_asal || '');
+            setVal('alumni_pondok', item.alumni_pondok || '');
+            setVal('tugasan_ke', item.tugasan_ke || 1);
 
-            document.getElementById('materi_quran_himpunan').checked = item.materi_quran_himpunan || false;
-            document.getElementById('materi_hadist_besar').checked = item.materi_hadist_besar || false;
-            document.getElementById('materi_hadist_besar_detail').value = item.materi_hadist_besar_detail || '';
+            setChk('materi_quran_himpunan', item.materi_quran_himpunan);
+            setChk('hadis_shahih_bukhari', item.hadis_shahih_bukhari);
+            setChk('hadis_shahih_muslim', item.hadis_shahih_muslim);
+            setChk('hadis_abu_dawud', item.hadis_abu_dawud);
+            setChk('hadis_at_tirmidzi', item.hadis_at_tirmidzi);
+            setChk('hadis_an_nasai', item.hadis_an_nasai);
+            setChk('hadis_ibnu_majah', item.hadis_ibnu_majah);
 
-            document.getElementById('penyakit_diderita').value = item.penyakit_diderita || '';
-            document.getElementById('nama_ayah').value = item.nama_ayah || '';
-            document.getElementById('nama_ibu').value = item.nama_ibu || '';
-            document.getElementById('alamat_orang_tua').value = item.alamat_orang_tua || '';
-            document.getElementById('no_telp_orang_tua').value = item.no_telp_orang_tua || '';
+            setVal('penyakit_diderita', item.penyakit_diderita || '');
+            setVal('nama_ayah', item.nama_ayah || '');
+            setVal('nama_ibu', item.nama_ibu || '');
+            setVal('alamat_orang_tua', item.alamat_orang_tua || '');
+            setVal('no_telp_orang_tua', item.no_telp_orang_tua || '');
 
-            document.getElementById('tanggal_mulai_tugas').value = item.tanggal_mulai_tugas || '';
-            document.getElementById('tanggal_selesai_tugas').value = item.tanggal_selesai_tugas || '';
+            setVal('tanggal_mulai_tugas', item.tanggal_mulai_tugas || '');
+            setVal('tanggal_selesai_tugas', item.tanggal_selesai_tugas || '');
 
-            document.getElementById('foto_input').value = '';
-            document.getElementById('fotoPreviewBox').classList.add('hidden');
+            clearSelectedFoto();
 
-            document.getElementById('formTitle').innerHTML = `<span>✏️</span> Edit Data Biodata`;
-            document.getElementById('btnSubmit').textContent = 'Simpan Perubahan';
-            document.getElementById('btnCancelEdit').classList.remove('hidden');
+            const formTitle = document.getElementById('formTitle');
+            const btnSubmit = document.getElementById('btnSubmit');
+            const btnCancelEdit = document.getElementById('btnCancelEdit');
+            if (formTitle) formTitle.innerHTML = `<span>✏️</span> Edit Data Biodata`;
+            if (btnSubmit) btnSubmit.textContent = 'Simpan Perubahan';
+            if (btnCancelEdit) btnCancelEdit.classList.remove('hidden');
+
+            // Pastikan tab 'daftar' ada di stack sebelum membuka 'input' agar kembali ke Direktori
+            if (!activityStack.some(act => act.type === 'tab' && act.name === 'daftar')) {
+                const depth = (history.state ? history.state.depth : 0) + 1;
+                activityStack.push({ type: 'tab', name: 'daftar' });
+                history.pushState({ depth: depth, type: 'tab', name: 'daftar' }, "");
+            }
 
             switchTab('input');
         };
@@ -2507,16 +2780,47 @@
         };
 
         window.deleteData = (id) => {
+            const item = dataList.find(d => String(d.id) === String(id));
+            const namaTarget = item && item.nama_lengkap ? ` (${toTitleCase(item.nama_lengkap)})` : '';
+
             showModal({
                 type: 'confirm',
-                title: 'Konfirmasi',
-                message: 'Hapus data biodata ini?',
+                title: 'Konfirmasi Hapus',
+                message: `Hapus data biodata${namaTarget} ini secara permanen?`,
                 onConfirm: async () => {
-                    const { error } = await supabase.from('muballigh_biodata').delete().eq('id', id);
-                    if (error) showModal({ type: 'error', title: 'Gagal', message: error.message });
-                    else {
-                        showModal({ type: 'success', title: 'Dihapus', message: 'Data berhasil dihapus.' });
-                        fetchBiodata();
+                    showSaveLoading();
+                    try {
+                        const { error } = await supabase
+                            .from('muballigh_biodata')
+                            .delete()
+                            .eq('id', id);
+
+                        if (error) throw error;
+
+                        // Hapus langsung dari state lokal agar UI langsung terupdate seketika
+                        dataList = dataList.filter(d => String(d.id) !== String(id));
+                        updateDashboardStats();
+                        renderDesaSebaran();
+                        renderRecentPersons();
+                        applyFilter();
+
+                        hideSaveLoading();
+                        setTimeout(() => {
+                            showModal({
+                                type: 'success',
+                                title: 'Berhasil Dihapus',
+                                message: 'Data biodata berhasil dihapus.'
+                            });
+                        }, 150);
+                    } catch (err) {
+                        hideSaveLoading();
+                        setTimeout(() => {
+                            showModal({
+                                type: 'error',
+                                title: 'Gagal Menghapus',
+                                message: err && err.message ? err.message : String(err)
+                            });
+                        }, 150);
                     }
                 }
             });
