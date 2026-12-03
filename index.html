@@ -627,7 +627,7 @@
 
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js').then(reg => {
+                navigator.serviceWorker.register('./service-worker.js').then(reg => {
                     reg.update();
 
                     reg.onupdatefound = () => {
@@ -1821,26 +1821,120 @@
 					closeCurrentActivity();
 				};
 
-				window.previewSelectedFotoInput = (inputEl) => {
+				async function cropImageFileTo3x4(file, targetWidth = 600) {
+					const targetHeight = Math.round((targetWidth * 4) / 3); // 3:4 -> 600x800
+					const bitmap = await createImageBitmap(file);
+
+					try {
+						const srcW = bitmap.width;
+						const srcH = bitmap.height;
+						const targetRatio = 3 / 4;
+						const srcRatio = srcW / srcH;
+
+						let cropW = srcW;
+						let cropH = srcH;
+						let offsetX = 0;
+						let offsetY = 0;
+
+						if (srcRatio > targetRatio) {
+							// Foto terlalu lebar -> potong kiri-kanan ke tengah
+							cropW = Math.round(srcH * targetRatio);
+							offsetX = Math.round((srcW - cropW) / 2);
+						} else if (srcRatio < targetRatio) {
+							// Foto terlalu tinggi -> potong atas-bawah ke tengah
+							cropH = Math.round(srcW / targetRatio);
+							offsetY = Math.round((srcH - cropH) / 2);
+						}
+
+						const canvas = document.createElement('canvas');
+						canvas.width = targetWidth;
+						canvas.height = targetHeight;
+						const ctx = canvas.getContext('2d');
+						ctx.imageSmoothingEnabled = true;
+						ctx.imageSmoothingQuality = 'high';
+
+						ctx.drawImage(bitmap, offsetX, offsetY, cropW, cropH, 0, 0, targetWidth, targetHeight);
+
+						const blob = await new Promise((resolve) => {
+							canvas.toBlob(resolve, 'image/jpeg', 0.9);
+						});
+
+						if (!blob) return file;
+						const baseName = (file.name || `foto_${Date.now()}`).replace(/\.[^/.]+$/, '');
+						return new File([blob], `${baseName}_3x4.jpg`, { type: 'image/jpeg' });
+					} finally {
+						if (typeof bitmap.close === 'function') bitmap.close();
+					}
+				}
+
+				window.previewSelectedFotoInput = async (inputEl) => {
 					const file = inputEl.files && inputEl.files[0];
 					const box = document.getElementById('fotoPreviewBox');
 					const img = document.getElementById('fotoPreviewImg');
 					const nameEl = document.getElementById('fotoPreviewName');
+
 					if (!file) {
 						box.classList.add('hidden');
 						img.src = '';
 						return;
 					}
-					const url = URL.createObjectURL(file);
-					img.src = url;
-					nameEl.textContent = file.name || 'Foto terpilih';
-					box.classList.remove('hidden');
+
+					if (file.name && file.name.endsWith('_3x4.jpg')) {
+						const url = URL.createObjectURL(file);
+						img.src = url;
+						nameEl.textContent = `${file.name} (3:4)`;
+						box.classList.remove('hidden');
+						return;
+					}
+
+					try {
+						const croppedFile = await cropImageFileTo3x4(file, 600);
+						const dt = new DataTransfer();
+						dt.items.add(croppedFile);
+						inputEl.files = dt.files;
+
+						const url = URL.createObjectURL(croppedFile);
+						img.src = url;
+						nameEl.textContent = `${croppedFile.name} (3:4)`;
+						box.classList.remove('hidden');
+					} catch (err) {
+						console.warn('Gagal memotong foto ke 3:4, memakai file asli:', err.message);
+						const url = URL.createObjectURL(file);
+						img.src = url;
+						nameEl.textContent = file.name || 'Foto terpilih';
+						box.classList.remove('hidden');
+					}
 				};
 
 				window.clearSelectedFoto = () => {
 					document.getElementById('foto_input').value = '';
 					document.getElementById('fotoPreviewBox').classList.add('hidden');
 					document.getElementById('fotoPreviewImg').src = '';
+				};
+				
+				window.capturePhotoFromCamera = async () => {
+					const videoEl = document.getElementById('cameraLiveVideo');
+					if (!videoEl || !videoEl.videoWidth) return;
+
+					const canvas = document.createElement('canvas');
+					canvas.width = videoEl.videoWidth;
+					canvas.height = videoEl.videoHeight;
+					const ctx = canvas.getContext('2d');
+					ctx.drawImage(videoEl, 0, 0, canvas.width, canvas.height);
+
+					canvas.toBlob(async (blob) => {
+						if (!blob) return;
+						const rawFile = new File([blob], `kamera_${Date.now()}.jpg`, { type: 'image/jpeg' });
+						const croppedFile = await cropImageFileTo3x4(rawFile, 600).catch(() => rawFile);
+
+						const dt = new DataTransfer();
+						dt.items.add(croppedFile);
+						const fileInput = document.getElementById('foto_input');
+						fileInput.files = dt.files;
+
+						await previewSelectedFotoInput(fileInput);
+						closeCurrentActivity();
+					}, 'image/jpeg', 0.9);
 				};
 
 				function stopCameraStream() {
@@ -1928,8 +2022,10 @@
                 const file = document.getElementById('foto_input').files[0];
 
                 if (file) {
-                    const comp = await imageCompression(file, { maxSizeMB: 0.15, maxWidthOrHeight: 800, useWebWorker: true });
-                    const fname = `${Date.now()}.${file.name.split('.').pop()}`;
+                    const photo3x4 = await cropImageFileTo3x4(file, 600).catch(() => file);
+                    const comp = await imageCompression(photo3x4, { maxSizeMB: 0.15, maxWidthOrHeight: 800, useWebWorker: true });
+                    const ext = (photo3x4.name.split('.').pop() || 'jpg').toLowerCase();
+                    const fname = `${Date.now()}.${ext}`;
                     const { error: upErr } = await supabase.storage.from('foto-muballigh').upload(fname, comp);
                     if (upErr) throw upErr;
                     fotoUrl = supabase.storage.from('foto-muballigh').getPublicUrl(fname).data.publicUrl;
