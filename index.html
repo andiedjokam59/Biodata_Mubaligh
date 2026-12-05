@@ -810,6 +810,7 @@
 
         let selectedExpDesa = "";
         let selectedExpKelompok = "";
+        let selectedExpTahun = "";
         let selectedExpCols = [
             "status_tugas",
             "nama_lengkap",
@@ -1764,6 +1765,14 @@
 
                     <div class="space-y-3 text-xs">
                         <div>
+                            <label class="block dark:text-slate-400 text-slate-600 mb-1 font-semibold">Filter Per Tahun</label>
+                            <button type="button" onclick="openExpTahunModal()" id="btnExpTahunLabel" class="w-full dark:bg-slate-950 bg-slate-100 dark:border-slate-800 border-slate-300 border rounded-xl p-2.5 dark:text-slate-100 text-slate-800 text-left flex justify-between items-center active:scale-95 transition-all">
+                                <span>${selectedExpTahun ? `Tahun ${selectedExpTahun}` : '-- Semua Tahun --'}</span>
+                                <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </button>
+                        </div>
+
+                        <div>
                             <label class="block dark:text-slate-400 text-slate-600 mb-1 font-semibold">Filter Per Desa</label>
                             <button type="button" onclick="openExpDesaModal()" id="btnExpDesaLabel" class="w-full dark:bg-slate-950 bg-slate-100 dark:border-slate-800 border-slate-300 border rounded-xl p-2.5 dark:text-slate-100 text-slate-800 text-left flex justify-between items-center active:scale-95 transition-all">
                                 <span>${selectedExpDesa || '-- Semua Desa --'}</span>
@@ -1788,7 +1797,7 @@
                                     <button type="button" onclick="selectAllExportCols(false)" class="text-rose-500 hover:underline">Kosongkan</button>
                                 </div>
                             </div>
-                            <div class="grid grid-cols-2 gap-1 max-h-[210px] overflow-y-auto p-2 border dark:border-slate-800 border-slate-200 rounded-xl dark:bg-slate-950/40 bg-slate-50">
+                            <div class="grid grid-cols-2 gap-1 max-h-[190px] overflow-y-auto p-2 border dark:border-slate-800 border-slate-200 rounded-xl dark:bg-slate-950/40 bg-slate-50">
                                 ${checkboxHTML}
                             </div>
                         </div>
@@ -1803,6 +1812,46 @@
             `;
 
             pushModalInstance('modal-export', html);
+        };
+
+        window.openExpTahunModal = () => {
+            const yearsSet = new Set();
+            dataList.forEach(d => {
+                const yrMulai = getYear(d.tanggal_mulai_tugas);
+                const yrSelesai = getYear(d.tanggal_selesai_tugas);
+                if (yrMulai) yearsSet.add(yrMulai);
+                if (yrSelesai) yearsSet.add(yrSelesai);
+            });
+            const yearList = [...yearsSet].sort((a, b) => b - a);
+
+            let itemsHTML = `<button type="button" onclick="selectExpTahun('')" class="w-full text-left p-2.5 rounded-xl text-xs font-medium hover:bg-sky-500/10 hover:text-sky-500 ${selectedExpTahun === '' ? 'bg-sky-500/15 text-sky-500 font-bold' : ''}">-- Semua Tahun --</button>`;
+
+            yearList.forEach(y => {
+                itemsHTML += `<button type="button" onclick="selectExpTahun('${y}')" class="w-full text-left p-2.5 rounded-xl text-xs font-medium hover:bg-sky-500/10 hover:text-sky-500 ${String(selectedExpTahun) === String(y) ? 'bg-sky-500/15 text-sky-500 font-bold' : ''}">Tahun ${y}</button>`;
+            });
+
+            const html = `
+                <div class="space-y-3">
+                    <div class="flex justify-between items-center border-b dark:border-slate-800 border-slate-200 pb-2">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Pilih Filter Tahun Ekspor</h3>
+                        <button type="button" onclick="closeCurrentActivity()" class="text-slate-400 hover:text-slate-200 text-sm font-bold px-2 py-1">✕</button>
+                    </div>
+                    <div class="space-y-1.5 max-h-[50vh] overflow-y-auto">
+                        ${itemsHTML}
+                    </div>
+                    <div class="pt-1 border-t dark:border-slate-800 border-slate-200 flex justify-end">
+                        <button type="button" onclick="closeCurrentActivity()" class="px-4 py-2 dark:bg-slate-800 bg-slate-200 text-slate-700 dark:text-slate-300 text-xs font-semibold rounded-xl active:scale-95 transition-all">Tutup</button>
+                    </div>
+                </div>
+            `;
+            pushModalInstance('modal-exp-tahun', html);
+        };
+
+        window.selectExpTahun = (val) => {
+            selectedExpTahun = val;
+            const btnTahun = document.getElementById('btnExpTahunLabel');
+            if (btnTahun) btnTahun.querySelector('span').textContent = val ? `Tahun ${val}` : '-- Semua Tahun --';
+            closeCurrentActivity();
         };
 
         window.openExpDesaModal = () => {
@@ -1893,6 +1942,12 @@
             }
 
             let filtered = dataList.filter(item => {
+                let matchTahun = true;
+                if (selectedExpTahun) {
+                    const yrMulai = getYear(item.tanggal_mulai_tugas);
+                    const yrSelesai = getYear(item.tanggal_selesai_tugas);
+                    matchTahun = String(yrMulai) === String(selectedExpTahun) || String(yrSelesai) === String(selectedExpTahun);
+                }
                 let matchDesa = true;
                 if (selectedExpDesa) {
                     matchDesa = MASTER_DESA[selectedExpDesa] && MASTER_DESA[selectedExpDesa].includes(item.penempatan_kelompok);
@@ -1901,7 +1956,7 @@
                 if (selectedExpKelompok) {
                     matchKlp = item.penempatan_kelompok === selectedExpKelompok;
                 }
-                return matchDesa && matchKlp;
+                return matchTahun && matchDesa && matchKlp;
             });
 
             if (filtered.length === 0) {
@@ -1988,12 +2043,14 @@
 
             closeCurrentActivity();
 
+            const suffixTahun = selectedExpTahun ? `_Tahun_${selectedExpTahun}` : '';
+
             if (format === 'csv') {
                 const csvRows = expData.map(({ __foto_url, ...rest }) => rest);
                 const ws = XLSX.utils.json_to_sheet(csvRows);
                 const wb = XLSX.utils.book_new();
                 XLSX.utils.book_append_sheet(wb, ws, "Ekspor Biodata");
-                XLSX.writeFile(wb, `Ekspor_Biodata_${Date.now()}.csv`, { bookType: 'csv' });
+                XLSX.writeFile(wb, `Ekspor_Biodata${suffixTahun}_${Date.now()}.csv`, { bookType: 'csv' });
             } else {
                 showSaveLoading();
                 try {
@@ -2002,7 +2059,7 @@
                         selectedExpCols,
                         fieldLabels,
                         "Ekspor Biodata",
-                        `Ekspor_Biodata_${Date.now()}.xlsx`
+                        `Ekspor_Biodata${suffixTahun}_${Date.now()}.xlsx`
                     );
                 } finally {
                     hideSaveLoading();
