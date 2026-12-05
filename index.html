@@ -332,7 +332,7 @@
                 </div>
 
                 <div class="space-y-2">
-                    <input type="text" id="searchInput" placeholder="Cari nama..." class="w-full dark:bg-slate-900/60 bg-white/70 backdrop-blur-md dark:border-slate-800 border-white border rounded-xl p-3 text-xs dark:text-slate-100 text-slate-800 dark:placeholder-slate-500 placeholder-slate-400 outline-none focus:border-sky-500 shadow-sm capitalize">
+                    <input type="text" id="searchInput" placeholder="Cari nama, kelompok, atau daerah asal..." class="w-full dark:bg-slate-900/60 bg-white/70 backdrop-blur-md dark:border-slate-800 border-white border rounded-xl p-3 text-xs dark:text-slate-100 text-slate-800 dark:placeholder-slate-500 placeholder-slate-400 outline-none focus:border-sky-500 shadow-sm capitalize">
                 </div>
 
                 <div id="fullListContainer" class="space-y-3">
@@ -866,16 +866,29 @@
         }
 
         // ================= LOGIKA MODAL AKTIF =================
-		function renderModalAktifItems() {
+		function renderModalAktifItems(keyword = '') {
+            const kw = keyword.trim().toLowerCase();
             const aktifList = dataList.filter(d => getStatusTugas(d) === 'AKTIF');
             const titleEl = document.getElementById('modalAktifTitleCount');
             if (titleEl) titleEl.textContent = aktifList.length;
+
+            const filteredList = kw
+                ? aktifList.filter(d =>
+                    (d.nama_lengkap && d.nama_lengkap.toLowerCase().includes(kw)) ||
+                    (d.penempatan_kelompok && d.penempatan_kelompok.toLowerCase().includes(kw)) ||
+                    (d.daerah_asal && d.daerah_asal.toLowerCase().includes(kw))
+                )
+                : aktifList;
 
             if (aktifList.length === 0) {
                 return `<p class="text-xs text-slate-400 text-center py-4">Belum ada personil bertugas aktif.</p>`;
             }
 
-            return aktifList.map(item => `
+            if (filteredList.length === 0) {
+                return `<p class="text-xs text-slate-400 text-center py-4">Personil tugas aktif tidak ditemukan.</p>`;
+            }
+
+            return filteredList.map(item => `
                 <div class="p-3 dark:bg-slate-950 bg-slate-50 border dark:border-slate-800 border-slate-200 rounded-2xl flex items-center gap-3">
                     <img src="${item.foto_url || 'https://via.placeholder.com/60x80?text=3x4'}" class="w-10 h-12 object-cover rounded-lg shrink-0">
                     <div class="flex-1 min-w-0">
@@ -895,19 +908,25 @@
             `).join('');
         }
 
+        window.filterModalAktif = (val) => {
+            const container = document.getElementById('aktifListContainer');
+            if (container) container.innerHTML = renderModalAktifItems(val);
+        };
+
         window.openModalAktif = () => {
             const aktifList = dataList.filter(d => getStatusTugas(d) === 'AKTIF');
-            const itemsHTML = renderModalAktifItems();
+            const itemsHTML = renderModalAktifItems('');
 
             const html = `
-                <div class="space-y-4">
+                <div class="space-y-3">
                     <div class="flex justify-between items-center border-b dark:border-slate-800 border-slate-200 pb-2">
                         <h3 class="text-sm font-bold text-emerald-500 flex items-center gap-1.5">
                             <span>🟢</span> Personil Tugas Aktif (<span id="modalAktifTitleCount">${aktifList.length}</span>)
                         </h3>
                         <button type="button" onclick="closeCurrentActivity()" class="text-slate-400 hover:text-slate-200 text-sm font-bold px-2 py-1">✕</button>
                     </div>
-                    <div id="aktifListContainer" class="space-y-2.5 max-h-[60vh] overflow-y-auto pr-1">
+                    <input type="text" id="searchModalAktifInput" oninput="filterModalAktif(this.value)" placeholder="Cari nama, kelompok, atau daerah asal..." class="w-full dark:bg-slate-950 bg-slate-100 border dark:border-slate-800 border-slate-300 rounded-xl p-2.5 text-xs dark:text-slate-100 text-slate-800 outline-none focus:border-emerald-500 capitalize">
+                    <div id="aktifListContainer" class="space-y-2.5 max-h-[55vh] overflow-y-auto pr-1">
                         ${itemsHTML}
                     </div>
                     <div class="pt-1 border-t dark:border-slate-800 border-slate-200 flex justify-end">
@@ -919,16 +938,29 @@
         };
 
         // ================= LOGIKA MODAL PURNA (SAMA DENGAN AKTIF, BEDA PENGAMBILAN DATA) =================
-        function renderModalPurnaItems() {
+        function renderModalPurnaItems(keyword = '') {
+            const kw = keyword.trim().toLowerCase();
             const purnaList = dataList.filter(d => getStatusTugas(d) === 'PURNA');
             const titleEl = document.getElementById('modalPurnaTitleCount');
             if (titleEl) titleEl.textContent = purnaList.length;
+
+            const filteredList = kw
+                ? purnaList.filter(d =>
+                    (d.nama_lengkap && d.nama_lengkap.toLowerCase().includes(kw)) ||
+                    (d.penempatan_kelompok && d.penempatan_kelompok.toLowerCase().includes(kw)) ||
+                    (d.daerah_asal && d.daerah_asal.toLowerCase().includes(kw))
+                )
+                : purnaList;
 
             if (purnaList.length === 0) {
                 return `<p class="text-xs text-slate-400 text-center py-4">Belum ada personil purna tugas.</p>`;
             }
 
-            return purnaList.map(item => `
+            if (filteredList.length === 0) {
+                return `<p class="text-xs text-slate-400 text-center py-4">Personil purna tugas tidak ditemukan.</p>`;
+            }
+
+            return filteredList.map(item => `
                 <div class="p-3 dark:bg-slate-950 bg-slate-50 border dark:border-slate-800 border-slate-200 rounded-2xl flex items-center gap-3">
                     <img src="${item.foto_url || 'https://via.placeholder.com/60x80?text=3x4'}" class="w-10 h-12 object-cover rounded-lg shrink-0">
                     <div class="flex-1 min-w-0">
@@ -948,19 +980,25 @@
             `).join('');
         }
 
+        window.filterModalPurna = (val) => {
+            const container = document.getElementById('purnaListContainer');
+            if (container) container.innerHTML = renderModalPurnaItems(val);
+        };
+
         window.openModalPurna = () => {
             const purnaList = dataList.filter(d => getStatusTugas(d) === 'PURNA');
-            const itemsHTML = renderModalPurnaItems();
+            const itemsHTML = renderModalPurnaItems('');
 
             const html = `
-                <div class="space-y-4">
+                <div class="space-y-3">
                     <div class="flex justify-between items-center border-b dark:border-slate-800 border-slate-200 pb-2">
                         <h3 class="text-sm font-bold text-amber-500 flex items-center gap-1.5">
                             <span>🟡</span> Personil Purna Tugas (<span id="modalPurnaTitleCount">${purnaList.length}</span>)
                         </h3>
                         <button type="button" onclick="closeCurrentActivity()" class="text-slate-400 hover:text-slate-200 text-sm font-bold px-2 py-1">✕</button>
                     </div>
-                    <div id="purnaListContainer" class="space-y-2.5 max-h-[60vh] overflow-y-auto pr-1">
+                    <input type="text" id="searchModalPurnaInput" oninput="filterModalPurna(this.value)" placeholder="Cari nama, kelompok, atau daerah asal..." class="w-full dark:bg-slate-950 bg-slate-100 border dark:border-slate-800 border-slate-300 rounded-xl p-2.5 text-xs dark:text-slate-100 text-slate-800 outline-none focus:border-amber-500 capitalize">
+                    <div id="purnaListContainer" class="space-y-2.5 max-h-[55vh] overflow-y-auto pr-1">
                         ${itemsHTML}
                     </div>
                     <div class="pt-1 border-t dark:border-slate-800 border-slate-200 flex justify-end">
@@ -974,12 +1012,14 @@
         function refreshOpenModalsAfterDataChange() {
             const aktifContainer = document.getElementById('aktifListContainer');
             if (aktifContainer) {
-                aktifContainer.innerHTML = renderModalAktifItems();
+                const aktifKw = document.getElementById('searchModalAktifInput')?.value || '';
+                aktifContainer.innerHTML = renderModalAktifItems(aktifKw);
             }
 
             const purnaContainer = document.getElementById('purnaListContainer');
             if (purnaContainer) {
-                purnaContainer.innerHTML = renderModalPurnaItems();
+                const purnaKw = document.getElementById('searchModalPurnaInput')?.value || '';
+                purnaContainer.innerHTML = renderModalPurnaItems(purnaKw);
             }
         }
 
@@ -1333,28 +1373,91 @@
             if (!container) return;
 
             const aktifList = dataList.filter(d => getStatusTugas(d) === 'AKTIF');
-            
+
             let html = '';
             Object.keys(MASTER_DESA).forEach(desa => {
-                const totalMasterKelompok = MASTER_DESA[desa].length;
-                const activeInDesa = aktifList.filter(item => MASTER_DESA[desa].includes(item.penempatan_kelompok)).length;
-                const persentase = Math.round((activeInDesa / totalMasterKelompok) * 100);
+                const kelompokList = MASTER_DESA[desa];
+                const totalMasterKelompok = kelompokList.length;
+                const filledKelompokCount = kelompokList.filter(klp =>
+                    aktifList.some(item => item.penempatan_kelompok === klp)
+                ).length;
+                const hasDoubleInDesa = kelompokList.some(klp =>
+                    aktifList.filter(item => item.penempatan_kelompok === klp).length > 1
+                );
+                const persentase = Math.round((filledKelompokCount / totalMasterKelompok) * 100);
 
                 html += `
-                    <div class="p-2.5 dark:bg-slate-950/60 bg-white/70 backdrop-blur-md rounded-xl border border-slate-200/80 dark:border-slate-800 space-y-1">
-                        <div class="flex justify-between items-center text-[10px]">
+                    <button type="button" onclick="openModalDetailDesa('${desa}')" class="w-full text-left p-2.5 dark:bg-slate-950/60 bg-white/70 backdrop-blur-md rounded-xl border ${hasDoubleInDesa ? 'border-amber-500/60' : 'border-slate-200/80 dark:border-slate-800'} hover:border-sky-500/60 active:scale-95 transition-all duration-150 space-y-1 shadow-sm">
+                        <div class="flex justify-between items-center text-[10px] gap-1">
                             <span class="font-bold truncate dark:text-slate-200 text-slate-800">${desa}</span>
-                            <span class="font-semibold text-sky-500">${activeInDesa}/${totalMasterKelompok}</span>
+                            <span class="font-semibold text-sky-500 shrink-0">${filledKelompokCount}/${totalMasterKelompok}</span>
                         </div>
                         <div class="w-full bg-slate-200 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden">
                             <div class="bg-sky-500 h-full rounded-full transition-all duration-500" style="width: ${persentase}%"></div>
                         </div>
-                    </div>
+                    </button>
                 `;
             });
 
             container.innerHTML = html;
         }
+
+        function renderModalDetailDesaItems(desa) {
+            const kelompokList = MASTER_DESA[desa] || [];
+            const aktifList = dataList.filter(d => getStatusTugas(d) === 'AKTIF');
+
+            return kelompokList.map(klp => {
+                const anggotaKelompok = aktifList.filter(item => item.penempatan_kelompok === klp);
+                const jumlah = anggotaKelompok.length;
+                const isDouble = jumlah > 1;
+                const namaAnggota = anggotaKelompok.map(a => toTitleCase(a.nama_lengkap)).join(', ');
+
+                return `
+                    <div class="p-3 dark:bg-slate-950 bg-slate-50 border ${isDouble ? 'border-amber-500/60' : 'dark:border-slate-800 border-slate-200'} rounded-2xl flex items-center justify-between gap-2.5">
+                        <div class="min-w-0 flex-1 space-y-0.5">
+                            <div class="flex items-center gap-1.5">
+                                <span class="w-1.5 h-1.5 rounded-full ${jumlah > 0 ? 'bg-emerald-500' : 'bg-slate-400'} shrink-0"></span>
+                                <h5 class="text-xs font-bold dark:text-slate-100 text-slate-800 truncate">${klp}</h5>
+                            </div>
+                            <p class="text-[10px] dark:text-slate-400 text-slate-500 truncate">${jumlah > 0 ? namaAnggota : 'Kosong'}</p>
+                            ${isDouble ? `<p class="text-[10px] font-bold text-amber-500">⚠ Ada ${jumlah} MT (lebih dari 1 orang)</p>` : ''}
+                        </div>
+                        <span class="text-[10px] font-extrabold px-2.5 py-1 rounded-xl shrink-0 ${
+                            isDouble
+                                ? 'bg-amber-500/15 text-amber-500 border border-amber-500/30'
+                                : (jumlah === 1
+                                    ? 'bg-emerald-500/15 text-emerald-500 border border-emerald-500/30'
+                                    : 'bg-rose-500/15 text-rose-500 border border-rose-500/30')
+                        }">
+                            ${jumlah} MT
+                        </span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.openModalDetailDesa = (desa) => {
+            if (!desa || !MASTER_DESA[desa]) return;
+
+            const itemsHTML = renderModalDetailDesaItems(desa);
+            const html = `
+                <div class="space-y-4">
+                    <div class="flex justify-between items-center border-b dark:border-slate-800 border-slate-200 pb-2">
+                        <h3 class="text-sm font-bold text-sky-500 flex items-center gap-1.5">
+                            <span>🏘️</span> Rincian Desa - ${desa}
+                        </h3>
+                        <button type="button" onclick="closeCurrentActivity()" class="text-slate-400 hover:text-slate-200 text-sm font-bold px-2 py-1">✕</button>
+                    </div>
+                    <div id="desaDetailListContainer" class="space-y-2 max-h-[60vh] overflow-y-auto pr-1">
+                        ${itemsHTML}
+                    </div>
+                    <div class="pt-1 border-t dark:border-slate-800 border-slate-200 flex justify-end">
+                        <button type="button" onclick="closeCurrentActivity()" class="px-4 py-2 dark:bg-slate-800 bg-slate-200 text-slate-700 dark:text-slate-300 text-xs font-semibold rounded-xl active:scale-95 transition-all">Tutup</button>
+                    </div>
+                </div>
+            `;
+            pushModalInstance(`modal-desa-${desa.toLowerCase().replace(/\s+/g, '-')}`, html);
+        };
 
         function renderRecentPersons() {
             const container = document.getElementById('recentContainer');
@@ -2210,10 +2313,14 @@
         }
 
         function applyFilter() {
-            const kw = document.getElementById('searchInput').value.toLowerCase();
+            const kw = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
 
             const res = dataList.filter(i => {
-                const matchKw = Boolean(i.nama_lengkap && i.nama_lengkap.toLowerCase().includes(kw));
+                const matchKw = !kw || Boolean(
+                    (i.nama_lengkap && i.nama_lengkap.toLowerCase().includes(kw)) ||
+                    (i.penempatan_kelompok && i.penempatan_kelompok.toLowerCase().includes(kw)) ||
+                    (i.daerah_asal && i.daerah_asal.toLowerCase().includes(kw))
+                );
                 const matchYr = !selectedFilterTahun || (getYear(i.tanggal_mulai_tugas) == selectedFilterTahun);
                 const matchSt = !selectedFilterStatus || (getStatusTugas(i) === selectedFilterStatus);
                 return matchKw && matchYr && matchSt;
