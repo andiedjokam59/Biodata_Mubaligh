@@ -68,9 +68,10 @@
         }
     </script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Supabase & SheetJS -->
+    <!-- Supabase, SheetJS & ExcelJS -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 
     <style>
         body { font-family: 'Inter', sans-serif; }
@@ -333,19 +334,7 @@
                 </div>
 
                 <div class="space-y-2">
-                    <input type="text" id="searchInput" placeholder="Cari nama / nomor induk..." class="w-full dark:bg-slate-900/60 bg-white/70 backdrop-blur-md dark:border-slate-800 border-white border rounded-xl p-3 text-xs dark:text-slate-100 text-slate-800 dark:placeholder-slate-500 placeholder-slate-400 outline-none focus:border-sky-500 shadow-sm capitalize">
-                    
-                    <div class="grid grid-cols-2 gap-2">
-                        <button onclick="openFilterStatusModal()" id="btnFilterStatusLabel" class="dark:bg-slate-900/60 bg-white/70 backdrop-blur-md dark:border-slate-800 border-white border rounded-xl p-2.5 text-xs dark:text-slate-300 text-slate-700 outline-none flex justify-between items-center active:scale-95 transition-all duration-150 shadow-sm">
-                            <span class="truncate">-- Semua Status --</span>
-                            <svg class="w-3.5 h-3.5 text-slate-400 shrink-0 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
-                        </button>
-
-                        <button onclick="openFilterTahunModal()" id="btnFilterTahunLabel" class="dark:bg-slate-900/60 bg-white/70 backdrop-blur-md dark:border-slate-800 border-white border rounded-xl p-2.5 text-xs dark:text-slate-300 text-slate-700 outline-none flex justify-between items-center active:scale-95 transition-all duration-150 shadow-sm">
-                            <span class="truncate">-- Semua Tahun --</span>
-                            <svg class="w-3.5 h-3.5 text-slate-400 shrink-0 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
-                        </button>
-                    </div>
+                    <input type="text" id="searchInput" placeholder="Cari nama..." class="w-full dark:bg-slate-900/60 bg-white/70 backdrop-blur-md dark:border-slate-800 border-white border rounded-xl p-3 text-xs dark:text-slate-100 text-slate-800 dark:placeholder-slate-500 placeholder-slate-400 outline-none focus:border-sky-500 shadow-sm capitalize">
                 </div>
 
                 <div id="fullListContainer" class="space-y-3">
@@ -377,10 +366,6 @@
                         <div class="space-y-3">
                             <p class="font-bold text-sky-500 dark:text-sky-400 uppercase text-[10px] tracking-wider dark:bg-slate-950/60 bg-slate-100/80 p-2 rounded-lg">A. Identitas Utama</p>
                             <div>
-                                <label class="block dark:text-slate-400 text-slate-600 mb-1">Nomor Induk</label>
-                                <input type="text" id="nomor_induk" placeholder="Contoh: P033" class="w-full dark:bg-slate-950/70 bg-white/80 dark:border-slate-800 border-slate-300 border rounded-xl p-2.5 dark:text-slate-100 text-slate-800 outline-none focus:border-sky-500 uppercase">
-                            </div>
-                            <div>
                                 <label class="block dark:text-slate-400 text-slate-600 mb-1">Nama Lengkap *</label>
                                 <input type="text" id="nama_lengkap" required placeholder="Sesuai KTP" class="w-full dark:bg-slate-950/70 bg-white/80 dark:border-slate-800 border-slate-300 border rounded-xl p-2.5 dark:text-slate-100 text-slate-800 outline-none focus:border-sky-500 capitalize">
                             </div>
@@ -405,6 +390,8 @@
                                 <div>
                                     <label class="block dark:text-slate-400 text-slate-600 mb-1">Tanggal Lahir</label>
                                     <input type="date" id="tanggal_lahir" class="w-full dark:bg-slate-950/70 bg-white/80 dark:border-slate-800 border-slate-300 border rounded-xl p-2.5 dark:text-slate-100 text-slate-800 outline-none focus:border-sky-500">
+                                    <input type="hidden" id="umur">
+                                    <p id="umurNotif" class="hidden mt-1.5 px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-500/30 text-sky-600 dark:text-sky-300 text-[10px] font-semibold"></p>
                                 </div>
                             </div>
                             <div>
@@ -624,38 +611,40 @@
 
     <!-- AREA PRINT DETAIL -->
     <div id="printArea" class="hidden text-slate-900">
-        <div class="border-b-2 border-black pb-3 mb-6 text-center">
+        <div class="border-b-2 border-black pb-3 mb-5 text-center">
             <h2 class="text-xl font-bold uppercase tracking-wide">FORUM MUBALLIGH-MUBALLIGHOT TUGASAN</h2>
             <h3 class="text-lg font-bold uppercase tracking-wide">DAERAH TAWANGMANGU</h3>
             <p class="text-xs">Sekretariat: Sekuwung, Karanglo, Tawangmangu, 57792</p>
         </div>
 
-        <div class="flex justify-between items-start mb-6 gap-4">
+        <div class="flex justify-between items-start mb-5 gap-4">
             <div class="space-y-1.5 text-sm flex-1">
-                <h3 class="font-bold text-base mb-3 underline">A. IDENTITAS MUBALLIGHOT</h3>
-                <div class="grid grid-cols-[180px_10px_1fr] items-start"><span class="font-medium">1. Nomor Induk</span><span>:</span><span id="view_nomor_induk"></span></div>
+                <h3 class="font-bold text-base mb-2.5 underline">A. IDENTITAS MUBALLIGH - MUBALLIGHOT</h3>
+                <div class="grid grid-cols-[180px_10px_1fr] items-start"><span class="font-medium">1. Status Tugasan</span><span>:</span><span id="view_status_tugas" class="font-bold"></span></div>
                 <div class="grid grid-cols-[180px_10px_1fr] items-start"><span class="font-medium">2. Nama Lengkap</span><span>:</span><span id="view_nama_lengkap" class="font-bold"></span></div>
                 <div class="grid grid-cols-[180px_10px_1fr] items-start"><span class="font-medium">3. Nama Panggilan</span><span>:</span><span id="view_nama_panggilan"></span></div>
-                <div class="grid grid-cols-[180px_10px_1fr] items-start"><span class="font-medium">4. TTL</span><span>:</span><span id="view_ttl"></span></div>
-                <div class="grid grid-cols-[180px_10px_1fr] items-start"><span class="font-medium">5. Alamat Lengkap</span><span>:</span><span id="view_alamat"></span></div>
-                <div class="grid grid-cols-[180px_10px_1fr] items-start"><span class="font-medium">6. Pendidikan Terakhir</span><span>:</span><span id="view_pendidikan"></span></div>
+                <div class="grid grid-cols-[180px_10px_1fr] items-start"><span class="font-medium">4. Jenis Kelamin</span><span>:</span><span id="view_jenis_kelamin"></span></div>
+                <div class="grid grid-cols-[180px_10px_1fr] items-start"><span class="font-medium">5. TTL</span><span>:</span><span id="view_ttl"></span></div>
+                <div class="grid grid-cols-[180px_10px_1fr] items-start"><span class="font-medium">6. Umur</span><span>:</span><span id="view_umur"></span></div>
+                <div class="grid grid-cols-[180px_10px_1fr] items-start"><span class="font-medium">7. Pendidikan Terakhir</span><span>:</span><span id="view_pendidikan"></span></div>
+                <div class="grid grid-cols-[180px_10px_1fr] items-start"><span class="font-medium">8. Alamat Domisili</span><span>:</span><span id="view_alamat"></span></div>
             </div>
             <div class="w-32 h-44 border-2 border-slate-400 p-1 bg-white shrink-0">
                 <img id="view_foto" class="w-full h-full object-cover" src="" alt="Foto 3x4">
             </div>
         </div>
 
-        <div class="space-y-1.5 text-sm mb-6">
-            <h3 class="font-bold text-base mb-3 underline">B. DAERAH ASAL</h3>
-            <p class="font-medium mb-1">7. Alamat Daerah Asal:</p>
+        <div class="space-y-1.5 text-sm mb-5">
+            <h3 class="font-bold text-base mb-2.5 underline">B. DAERAH ASAL & MATERI KHATAM</h3>
+            <p class="font-medium mb-1">1. Alamat Daerah Asal:</p>
             <div class="ml-4 space-y-1 border-l-2 border-slate-300 pl-3 mb-2">
-                <div class="grid grid-cols-[160px_10px_1fr] items-center"><span>- Kelompok</span><span>:</span><span id="view_kelompok_asal"></span></div>
-                <div class="grid grid-cols-[160px_10px_1fr] items-center"><span>- Desa</span><span>:</span><span id="view_desa_asal"></span></div>
-                <div class="grid grid-cols-[160px_10px_1fr] items-center"><span>- Daerah</span><span>:</span><span id="view_daerah_asal"></span></div>
+                <div class="grid grid-cols-[160px_10px_1fr] items-center"><span>- Kelompok Asal</span><span>:</span><span id="view_kelompok_asal"></span></div>
+                <div class="grid grid-cols-[160px_10px_1fr] items-center"><span>- Desa Asal</span><span>:</span><span id="view_desa_asal"></span></div>
+                <div class="grid grid-cols-[160px_10px_1fr] items-center"><span>- Daerah Asal</span><span>:</span><span id="view_daerah_asal"></span></div>
             </div>
-            <div class="grid grid-cols-[180px_10px_1fr] items-start"><span class="font-medium">8. Alumni Pondok</span><span>:</span><span id="view_alumni"></span></div>
-            <div class="grid grid-cols-[180px_10px_1fr] items-start"><span class="font-medium">9. Tugasan Yang Ke</span><span>:</span><span><span id="view_tugasan_ke"></span> &nbsp;|&nbsp; <strong>Daerah:</strong> <span id="view_daerah_tugasan"></span></span></div>
-            <p class="font-medium mt-2 mb-1">10. Materi Yang Dikhatamkan:</p>
+            <div class="grid grid-cols-[180px_10px_1fr] items-start"><span class="font-medium">2. Alumni Pondok</span><span>:</span><span id="view_alumni"></span></div>
+            <div class="grid grid-cols-[180px_10px_1fr] items-start"><span class="font-medium">3. Tugasan Yang Ke</span><span>:</span><span><span id="view_tugasan_ke"></span> &nbsp;|&nbsp; <strong>Daerah:</strong> <span id="view_daerah_tugasan"></span></span></div>
+            <p class="font-medium mt-2 mb-1">4. Materi Yang Dikhatamkan:</p>
             <div class="ml-4 space-y-1 border-l-2 border-slate-300 pl-3">
                 <div class="grid grid-cols-[180px_10px_1fr] items-center"><span>- Qur'an + Himpunan</span><span>:</span><span id="view_quran"></span></div>
                 <div class="grid grid-cols-[180px_10px_1fr] items-start"><span>- Shahih Bukhari</span><span>:</span><span id="view_hadis_bukhari"></span></div>
@@ -667,23 +656,24 @@
             </div>
         </div>
 
-        <div class="space-y-1.5 text-sm mb-6">
-            <h3 class="font-bold text-base mb-3 underline">C. RIWAYAT KESEHATAN & ORANG TUA</h3>
-            <div class="grid grid-cols-[180px_10px_1fr] items-start"><span class="font-medium">11. Riwayat Kesehatan</span><span>:</span><span id="view_penyakit"></span></div>
-            <p class="font-medium mt-3 mb-1">Data Orang Tua:</p>
+        <div class="space-y-1.5 text-sm mb-5">
+            <h3 class="font-bold text-base mb-2.5 underline">C. RIWAYAT KESEHATAN & DATA ORANG TUA</h3>
+            <div class="grid grid-cols-[180px_10px_1fr] items-start"><span class="font-medium">1. Riwayat Penyakit</span><span>:</span><span id="view_penyakit"></span></div>
+            <p class="font-medium mt-2 mb-1">2. Data Orang Tua:</p>
             <div class="ml-4 space-y-1 border-l-2 border-slate-300 pl-3">
-                <div class="grid grid-cols-[160px_10px_1fr] items-center"><span>1. Nama Ayah</span><span>:</span><span id="view_ayah"></span></div>
-                <div class="grid grid-cols-[160px_10px_1fr] items-center"><span>2. Nama Ibu</span><span>:</span><span id="view_ibu"></span></div>
-                <div class="grid grid-cols-[180px_10px_1fr] items-start"><span>3. Alamat Lengkap</span><span>:</span><span id="view_alamat_ortu"></span></div>
-                <div class="grid grid-cols-[160px_10px_1fr] items-center"><span>4. No. Telp/HP</span><span>:</span><span id="view_telp_ortu"></span></div>
+                <div class="grid grid-cols-[160px_10px_1fr] items-center"><span>- Nama Ayah</span><span>:</span><span id="view_ayah"></span></div>
+                <div class="grid grid-cols-[160px_10px_1fr] items-center"><span>- Nama Ibu</span><span>:</span><span id="view_ibu"></span></div>
+                <div class="grid grid-cols-[160px_10px_1fr] items-start"><span>- Alamat Lengkap</span><span>:</span><span id="view_alamat_ortu"></span></div>
+                <div class="grid grid-cols-[160px_10px_1fr] items-center"><span>- No. Telp/HP</span><span>:</span><span id="view_telp_ortu"></span></div>
             </div>
         </div>
 
-        <div class="space-y-1.5 text-sm mb-8">
-            <h3 class="font-bold text-base mb-3 underline">D. PENEMPATAN TUGAS</h3>
-            <div class="grid grid-cols-[180px_10px_1fr] items-center"><span class="font-medium">Kelompok Penempatan</span><span>:</span><span id="view_penempatan" class="font-semibold"></span></div>
-            <div class="grid grid-cols-[180px_10px_1fr] items-center"><span class="font-medium">Mulai Tanggal</span><span>:</span><span id="view_tgl_mulai"></span></div>
-            <div class="grid grid-cols-[180px_10px_1fr] items-center"><span class="font-medium">Selesai Tanggal</span><span>:</span><span id="view_tgl_selesai"></span></div>
+        <div class="space-y-1.5 text-sm mb-6">
+            <h3 class="font-bold text-base mb-2.5 underline">D. PENEMPATAN TUGAS TAWANGMANGU</h3>
+            <div class="grid grid-cols-[180px_10px_1fr] items-center"><span class="font-medium">1. Desa Penempatan</span><span>:</span><span id="view_desa_penempatan" class="font-semibold"></span></div>
+            <div class="grid grid-cols-[180px_10px_1fr] items-center"><span class="font-medium">2. Kelompok Penempatan</span><span>:</span><span id="view_penempatan" class="font-semibold"></span></div>
+            <div class="grid grid-cols-[180px_10px_1fr] items-center"><span class="font-medium">3. Tanggal Mulai Tugas</span><span>:</span><span id="view_tgl_mulai"></span></div>
+            <div class="grid grid-cols-[180px_10px_1fr] items-center"><span class="font-medium">4. Tanggal Selesai Tugas</span><span>:</span><span id="view_tgl_selesai"></span></div>
         </div>
 
         <div class="flex justify-end gap-2 no-print border-t pt-4">
@@ -822,13 +812,40 @@
         let selectedExpKelompok = "";
         let selectedExpCols = [
             "status_tugas",
-            "nomor_induk",
             "nama_lengkap",
+            "nama_panggilan",
+            "jenis_kelamin",
+            "tempat_lahir",
+            "tanggal_lahir",
+            "umur",
+            "pendidikan_terakhir",
+            "alamat_provinsi",
+            "alamat_kabupaten",
+            "alamat_kecamatan",
+            "alamat_desa",
+            "alamat_dusun",
+            "alamat_rt_rw",
+            "kelompok_asal",
+            "desa_asal",
+            "daerah_asal",
+            "alumni_pondok",
+            "tugasan_ke",
+            "materi_quran_himpunan",
+            "hadis_shahih_bukhari",
+            "hadis_shahih_muslim",
+            "hadis_abu_dawud",
+            "hadis_at_tirmidzi",
+            "hadis_an_nasai",
+            "hadis_ibnu_majah",
+            "penyakit_diderita",
+            "nama_ayah",
+            "nama_ibu",
+            "alamat_orang_tua",
+            "no_telp_orang_tua",
             "penempatan_kelompok",
             "tanggal_mulai_tugas",
             "tanggal_selesai_tugas",
-            "daerah_asal",
-            "no_telp_orang_tua"
+            "foto_url"
         ];
 
         let selectedAlamatProvinsi = { id: "", name: "" };
@@ -1208,6 +1225,73 @@
             container.innerHTML = html;
         }
 
+        window.openPhotoPreviewModal = (id) => {
+            const item = dataList.find(d => String(d.id) === String(id));
+            if (!item) return;
+
+            const hasPhoto = Boolean(item.foto_url && /^https?:\/\//i.test(item.foto_url));
+            const imgSrc = hasPhoto ? item.foto_url : 'https://via.placeholder.com/300x400?text=Foto+3x4';
+            const nama = toTitleCase(item.nama_lengkap) || 'Biodata Muballigh';
+            const subInfo = item.penempatan_kelompok ? `Kelompok: ${toTitleCase(item.penempatan_kelompok)}` : '';
+
+            const html = `
+                <div class="space-y-4">
+                    <div class="flex justify-between items-center border-b dark:border-slate-800 border-slate-200 pb-2.5">
+                        <div class="min-w-0 pr-2">
+                            <h3 class="text-sm font-bold text-sky-500 truncate">${nama}</h3>
+                            ${subInfo ? `<p class="text-[10px] text-slate-400 truncate">${subInfo}</p>` : ''}
+                        </div>
+                        <button type="button" onclick="closeCurrentActivity()" class="text-slate-400 hover:text-slate-200 text-sm font-bold px-2 py-1 shrink-0">✕</button>
+                    </div>
+
+                    <div class="flex justify-center bg-slate-950/90 p-3 rounded-2xl border dark:border-slate-800 border-slate-200">
+                        <img src="${imgSrc}" alt="${nama}" class="w-full max-w-[270px] aspect-[3/4] object-cover rounded-xl shadow-xl border border-slate-700/60">
+                    </div>
+
+                    <div class="flex items-center justify-end gap-2 pt-1">
+                        <button type="button" onclick="closeCurrentActivity()" class="px-4 py-2.5 dark:bg-slate-800 bg-slate-200 text-slate-700 dark:text-slate-300 text-xs font-semibold rounded-xl active:scale-95 transition-all">
+                            Tutup
+                        </button>
+                        ${hasPhoto ? `
+                            <button type="button" onclick="downloadPhotoFromPreview('${item.id}')" class="px-4 py-2.5 bg-sky-500 hover:bg-sky-600 text-white text-xs font-bold rounded-xl active:scale-95 transition-all flex items-center gap-1.5 shadow-md">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                                <span>Download Foto</span>
+                            </button>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+
+            pushModalInstance(`modal-photo-${id}`, html);
+        };
+
+        window.downloadPhotoFromPreview = async (id) => {
+            const item = dataList.find(d => String(d.id) === String(id));
+            if (!item || !item.foto_url) return;
+
+            const safeName = (toTitleCase(item.nama_lengkap) || 'Foto_Muballigh')
+                .replace(/[^a-zA-Z0-9_-]+/g, '_')
+                .replace(/^_+|_+$/g, '');
+
+            try {
+                const resp = await fetch(item.foto_url, { mode: 'cors' });
+                if (!resp.ok) throw new Error('Gagal mengunduh file foto');
+                const blob = await resp.blob();
+                const ext = blob.type.includes('png') ? 'png' : 'jpg';
+                const blobUrl = URL.createObjectURL(blob);
+
+                const a = document.createElement('a');
+                a.href = blobUrl;
+                a.download = `Foto_${safeName}.${ext}`;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(blobUrl), 2000);
+            } catch (err) {
+                window.open(item.foto_url, '_blank', 'noopener');
+            }
+        };
+
         function renderRecentPersons() {
             const container = document.getElementById('recentContainer');
             if (!container) return;
@@ -1221,7 +1305,7 @@
             container.innerHTML = recentList.map(item => `
                 <div class="p-2.5 dark:bg-slate-950/60 bg-white/70 backdrop-blur-md border dark:border-slate-800 border-slate-200/80 rounded-xl flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2.5 min-w-0">
-                        <img src="${item.foto_url || 'https://via.placeholder.com/60x80?text=3x4'}" class="w-8 h-10 object-cover rounded-lg shrink-0">
+                        <img src="${item.foto_url || 'https://via.placeholder.com/60x80?text=3x4'}" onclick="openPhotoPreviewModal('${item.id}')" title="Klik untuk perbesar & download foto" class="w-8 h-10 object-cover rounded-lg shrink-0 cursor-zoom-in hover:opacity-90 active:scale-95 transition-all">
                         <div class="min-w-0">
                             <h5 class="text-xs font-bold truncate dark:text-slate-100 text-slate-800">${toTitleCase(item.nama_lengkap)}</h5>
                             <p class="text-[9px] text-slate-400 truncate">Klp: ${toTitleCase(item.penempatan_kelompok) || '-'}</p>
@@ -1281,8 +1365,7 @@
 
         window.renderModalPurnaContent = (kw = '', isFirstOpen = false) => {
             const purnaList = dataList.filter(d => getStatusTugas(d) === 'PURNA' && 
-                (!kw || (d.nama_lengkap && d.nama_lengkap.toLowerCase().includes(kw.toLowerCase())) ||
-                (d.nomor_induk && d.nomor_induk.toLowerCase().includes(kw.toLowerCase())))
+                (!kw || (d.nama_lengkap && d.nama_lengkap.toLowerCase().includes(kw.toLowerCase())))
             );
 
             let itemsHTML = purnaList.length === 0 ? 
@@ -1311,7 +1394,7 @@
                     </div>
 
                     <div class="flex gap-2">
-                        <input type="text" id="purnaSearchInput" value="${kw}" placeholder="Filter nama/no. induk..." oninput="updateModalPurnaDOM(this.value)" class="flex-1 dark:bg-slate-950 bg-slate-100 border dark:border-slate-800 border-slate-300 rounded-xl p-2 text-xs outline-none">
+                        <input type="text" id="purnaSearchInput" value="${kw}" placeholder="Filter nama..." oninput="updateModalPurnaDOM(this.value)" class="flex-1 dark:bg-slate-950 bg-slate-100 border dark:border-slate-800 border-slate-300 rounded-xl p-2 text-xs outline-none">
                         <button type="button" onclick="exportPurnaOnly()" title="Ekspor Khusus Purna" class="px-3 py-2 bg-amber-500 text-white rounded-xl text-xs font-bold active:scale-95 transition-all shrink-0 flex items-center gap-1">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
                             <span>Ekspor</span>
@@ -1335,8 +1418,7 @@
 
         window.updateModalPurnaDOM = (kw) => {
             const purnaList = dataList.filter(d => getStatusTugas(d) === 'PURNA' && 
-                (!kw || (d.nama_lengkap && d.nama_lengkap.toLowerCase().includes(kw.toLowerCase())) ||
-                (d.nomor_induk && d.nomor_induk.toLowerCase().includes(kw.toLowerCase())))
+                (!kw || (d.nama_lengkap && d.nama_lengkap.toLowerCase().includes(kw.toLowerCase())))
             );
 
             const container = document.getElementById('purnaListContainer');
@@ -1365,12 +1447,40 @@
 
             const exp = purnaList.map((item, i) => ({
                 "No": i + 1,
-                "No. Induk": item.nomor_induk || '-',
+                "Status Tugas": getStatusTugas(item),
                 "Nama Lengkap": toTitleCase(item.nama_lengkap),
+                "Nama Panggilan": toTitleCase(item.nama_panggilan) || '-',
+                "Jenis Kelamin": item.jenis_kelamin || '-',
+                "Tempat Lahir": toTitleCase(item.tempat_lahir) || '-',
+                "Tanggal Lahir": item.tanggal_lahir || '-',
+                "Pendidikan Terakhir": item.pendidikan_terakhir || '-',
+                "Provinsi Domisili": toTitleCase(item.alamat_provinsi) || '-',
+                "Kabupaten/Kota Domisili": toTitleCase(item.alamat_kabupaten) || '-',
+                "Kecamatan Domisili": toTitleCase(item.alamat_kecamatan) || '-',
+                "Desa/Kelurahan Domisili": toTitleCase(item.alamat_desa) || '-',
+                "Dusun Domisili": toTitleCase(item.alamat_dusun) || '-',
+                "RT/RW Domisili": item.alamat_rt_rw || '-',
+                "Kelompok Asal": toTitleCase(item.kelompok_asal) || '-',
+                "Desa Asal": toTitleCase(item.desa_asal) || '-',
+                "Daerah Asal": toTitleCase(item.daerah_asal) || '-',
+                "Alumni Pondok": toTitleCase(item.alumni_pondok) || '-',
+                "Tugasan Ke-": item.tugasan_ke || 1,
+                "Materi Qur'an + Himpunan": item.materi_quran_himpunan ? 'Ya' : 'Tidak',
+                "Shahih Bukhari": item.hadis_shahih_bukhari ? 'Ya' : 'Tidak',
+                "Shahih Muslim": item.hadis_shahih_muslim ? 'Ya' : 'Tidak',
+                "Sunan Abu Dawud": item.hadis_abu_dawud ? 'Ya' : 'Tidak',
+                "Sunan At-Tirmidzi": item.hadis_at_tirmidzi ? 'Ya' : 'Tidak',
+                "Sunan An-Nasa'i": item.hadis_an_nasai ? 'Ya' : 'Tidak',
+                "Sunan Ibnu Majah": item.hadis_ibnu_majah ? 'Ya' : 'Tidak',
+                "Riwayat Penyakit": toTitleCase(item.penyakit_diderita) || '-',
+                "Nama Ayah": toTitleCase(item.nama_ayah) || '-',
+                "Nama Ibu": toTitleCase(item.nama_ibu) || '-',
+                "Alamat Orang Tua": toTitleCase(item.alamat_orang_tua) || '-',
+                "No. Telp Orang Tua": item.no_telp_orang_tua || '-',
                 "Kelompok Penempatan Selesai": toTitleCase(item.penempatan_kelompok) || '-',
                 "Mulai Tugas": item.tanggal_mulai_tugas || '-',
                 "Selesai Tugas": item.tanggal_selesai_tugas || '-',
-                "Daerah Asal": toTitleCase(item.daerah_asal) || '-'
+                "Link Foto": item.foto_url || '-'
             }));
 
             const ws = XLSX.utils.json_to_sheet(exp);
@@ -1587,16 +1697,52 @@
             closeCurrentActivity();
         };
 
+        window.selectAllExportCols = (checked) => {
+            const checkboxes = document.querySelectorAll('.exp-col-checkbox');
+            selectedExpCols = [];
+            checkboxes.forEach(cb => {
+                cb.checked = checked;
+                if (checked) selectedExpCols.push(cb.value);
+            });
+        };
+
         window.openExportModal = () => {
             const allCols = [
                 { id: "status_tugas", label: "Status Tugas" },
-                { id: "nomor_induk", label: "No. Induk" },
                 { id: "nama_lengkap", label: "Nama Lengkap" },
-                { id: "penempatan_kelompok", label: "Kelompok" },
+                { id: "nama_panggilan", label: "Nama Panggilan" },
+                { id: "jenis_kelamin", label: "Jenis Kelamin" },
+                { id: "tempat_lahir", label: "Tempat Lahir" },
+                { id: "tanggal_lahir", label: "Tanggal Lahir" },
+                { id: "umur", label: "Umur" },
+                { id: "pendidikan_terakhir", label: "Pendidikan" },
+                { id: "alamat_provinsi", label: "Provinsi Domisili" },
+                { id: "alamat_kabupaten", label: "Kab/Kota Domisili" },
+                { id: "alamat_kecamatan", label: "Kecamatan Domisili" },
+                { id: "alamat_desa", label: "Desa/Kel Domisili" },
+                { id: "alamat_dusun", label: "Dusun Domisili" },
+                { id: "alamat_rt_rw", label: "RT/RW Domisili" },
+                { id: "kelompok_asal", label: "Kelompok Asal" },
+                { id: "desa_asal", label: "Desa Asal" },
+                { id: "daerah_asal", label: "Daerah Asal" },
+                { id: "alumni_pondok", label: "Alumni Pondok" },
+                { id: "tugasan_ke", label: "Tugasan Ke-" },
+                { id: "materi_quran_himpunan", label: "Qur'an + Himpunan" },
+                { id: "hadis_shahih_bukhari", label: "Shahih Bukhari" },
+                { id: "hadis_shahih_muslim", label: "Shahih Muslim" },
+                { id: "hadis_abu_dawud", label: "Sunan Abu Dawud" },
+                { id: "hadis_at_tirmidzi", label: "Sunan At-Tirmidzi" },
+                { id: "hadis_an_nasai", label: "Sunan An-Nasa'i" },
+                { id: "hadis_ibnu_majah", label: "Sunan Ibnu Majah" },
+                { id: "penyakit_diderita", label: "Riwayat Penyakit" },
+                { id: "nama_ayah", label: "Nama Ayah" },
+                { id: "nama_ibu", label: "Nama Ibu" },
+                { id: "alamat_orang_tua", label: "Alamat Ortu" },
+                { id: "no_telp_orang_tua", label: "No. Telp Ortu" },
+                { id: "penempatan_kelompok", label: "Kelompok Tugas" },
                 { id: "tanggal_mulai_tugas", label: "Mulai Tugas" },
                 { id: "tanggal_selesai_tugas", label: "Selesai Tugas" },
-                { id: "daerah_asal", label: "Daerah Asal" },
-                { id: "no_telp_orang_tua", label: "Telp Ortu" }
+                { id: "foto_url", label: "Foto" }
             ];
 
             let checkboxHTML = allCols.map(c => `
@@ -1634,8 +1780,15 @@
                         </div>
 
                         <div>
-                            <label class="block dark:text-slate-400 text-slate-600 mb-1 font-semibold">Pilih Kolom Diekspor</label>
-                            <div class="grid grid-cols-2 gap-1 max-h-[150px] overflow-y-auto p-2 border dark:border-slate-800 border-slate-200 rounded-xl dark:bg-slate-950/40 bg-slate-50">
+                            <div class="flex justify-between items-center mb-1">
+                                <label class="block dark:text-slate-400 text-slate-600 font-semibold">Pilih Kolom Diekspor</label>
+                                <div class="flex gap-2 text-[10px] font-bold">
+                                    <button type="button" onclick="selectAllExportCols(true)" class="text-sky-500 hover:underline">Pilih Semua</button>
+                                    <span class="text-slate-400">|</span>
+                                    <button type="button" onclick="selectAllExportCols(false)" class="text-rose-500 hover:underline">Kosongkan</button>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-1 max-h-[210px] overflow-y-auto p-2 border dark:border-slate-800 border-slate-200 rounded-xl dark:bg-slate-950/40 bg-slate-50">
                                 ${checkboxHTML}
                             </div>
                         </div>
@@ -1734,7 +1887,7 @@
             }
         };
 
-        window.processAdvancedExport = (format) => {
+        window.processAdvancedExport = async (format) => {
             if (selectedExpCols.length === 0) {
                 return showModal({ type: 'error', title: 'Pilih Kolom', message: 'Minimal pilih 1 kolom untuk diekspor.' });
             }
@@ -1757,37 +1910,197 @@
 
             const fieldLabels = {
                 status_tugas: "Status Tugas",
-                nomor_induk: "No. Induk",
                 nama_lengkap: "Nama Lengkap",
+                nama_panggilan: "Nama Panggilan",
+                jenis_kelamin: "Jenis Kelamin",
+                tempat_lahir: "Tempat Lahir",
+                tanggal_lahir: "Tanggal Lahir",
+                umur: "Umur",
+                pendidikan_terakhir: "Pendidikan Terakhir",
+                alamat_provinsi: "Provinsi Domisili",
+                alamat_kabupaten: "Kabupaten/Kota Domisili",
+                alamat_kecamatan: "Kecamatan Domisili",
+                alamat_desa: "Desa/Kelurahan Domisili",
+                alamat_dusun: "Dusun Domisili",
+                alamat_rt_rw: "RT/RW Domisili",
+                kelompok_asal: "Kelompok Asal",
+                desa_asal: "Desa Asal",
+                daerah_asal: "Daerah Asal",
+                alumni_pondok: "Alumni Pondok",
+                tugasan_ke: "Tugasan Ke-",
+                materi_quran_himpunan: "Materi Qur'an + Himpunan",
+                hadis_shahih_bukhari: "Shahih Bukhari",
+                hadis_shahih_muslim: "Shahih Muslim",
+                hadis_abu_dawud: "Sunan Abu Dawud",
+                hadis_at_tirmidzi: "Sunan At-Tirmidzi",
+                hadis_an_nasai: "Sunan An-Nasa'i",
+                hadis_ibnu_majah: "Sunan Ibnu Majah",
+                penyakit_diderita: "Riwayat Penyakit",
+                nama_ayah: "Nama Ayah",
+                nama_ibu: "Nama Ibu",
+                alamat_orang_tua: "Alamat Orang Tua",
+                no_telp_orang_tua: "No. Telp Orang Tua",
                 penempatan_kelompok: "Kelompok Penempatan",
                 tanggal_mulai_tugas: "Mulai Tugas",
                 tanggal_selesai_tugas: "Selesai Tugas",
-                daerah_asal: "Daerah Asal",
-                no_telp_orang_tua: "No. Telp Ortu"
+                foto_url: "Foto"
             };
 
+            const titleCaseCols = new Set([
+                "nama_lengkap", "nama_panggilan", "tempat_lahir",
+                "alamat_provinsi", "alamat_kabupaten", "alamat_kecamatan",
+                "alamat_desa", "alamat_dusun", "kelompok_asal", "desa_asal",
+                "daerah_asal", "alumni_pondok", "penyakit_diderita",
+                "nama_ayah", "nama_ibu", "alamat_orang_tua", "penempatan_kelompok"
+            ]);
+
+            const boolCols = new Set([
+                "materi_quran_himpunan", "hadis_shahih_bukhari", "hadis_shahih_muslim",
+                "hadis_abu_dawud", "hadis_at_tirmidzi", "hadis_an_nasai", "hadis_ibnu_majah"
+            ]);
+
             const expData = filtered.map((item, index) => {
-                let row = { "No": index + 1 };
+                let row = {
+                    "No": index + 1,
+                    __foto_url: item.foto_url || ''
+                };
                 selectedExpCols.forEach(col => {
-                    let val = item[col] || '-';
-                    if (col === 'nama_lengkap' || col === 'penempatan_kelompok' || col === 'daerah_asal') val = toTitleCase(val);
+                    let val;
+                    if (boolCols.has(col)) {
+                        val = item[col] ? 'Ya' : 'Tidak';
+                    } else if (col === 'status_tugas') {
+                        val = getStatusTugas(item);
+                    } else if (col === 'umur') {
+                        const infoUmur = hitungUmur(item.tanggal_lahir);
+                        val = infoUmur ? infoUmur.label : (item.umur || '-');
+                    } else if (col === 'tugasan_ke') {
+                        val = item[col] || 1;
+                    } else {
+                        val = item[col] || '-';
+                        if (val !== '-' && titleCaseCols.has(col)) {
+                            val = toTitleCase(val);
+                        }
+                    }
                     row[fieldLabels[col] || col] = val;
                 });
                 return row;
             });
 
-            const ws = XLSX.utils.json_to_sheet(expData);
-            const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, "Ekspor Biodata");
-
             closeCurrentActivity();
 
             if (format === 'csv') {
+                const csvRows = expData.map(({ __foto_url, ...rest }) => rest);
+                const ws = XLSX.utils.json_to_sheet(csvRows);
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, "Ekspor Biodata");
                 XLSX.writeFile(wb, `Ekspor_Biodata_${Date.now()}.csv`, { bookType: 'csv' });
             } else {
-                XLSX.writeFile(wb, `Ekspor_Biodata_${Date.now()}.xlsx`);
+                showSaveLoading();
+                try {
+                    await exportToExcelWithImages(
+                        expData,
+                        selectedExpCols,
+                        fieldLabels,
+                        "Ekspor Biodata",
+                        `Ekspor_Biodata_${Date.now()}.xlsx`
+                    );
+                } finally {
+                    hideSaveLoading();
+                }
             }
         };
+		
+		async function fetchImageForExcel(url) {
+            if (!url || !/^https?:\/\//i.test(url)) return null;
+            try {
+                const resp = await fetch(url, { mode: 'cors' });
+                if (!resp.ok) return null;
+                const blob = await resp.blob();
+                const buffer = await blob.arrayBuffer();
+                let ext = 'jpeg';
+                if (blob.type.includes('png') || /\.png(\?|$)/i.test(url)) {
+                    ext = 'png';
+                } else if (blob.type.includes('webp') || /\.webp(\?|$)/i.test(url)) {
+                    ext = 'jpeg';
+                }
+                return { buffer, extension: ext };
+            } catch (err) {
+                console.warn('Gagal mengambil gambar untuk Excel:', url, err);
+                return null;
+            }
+        }
+
+        async function exportToExcelWithImages(rows, selectedCols, fieldLabels, sheetName, fileName) {
+            const workbook = new ExcelJS.Workbook();
+            const worksheet = workbook.addWorksheet(sheetName);
+
+            const includePhoto = selectedCols.includes('foto_url');
+            const headers = ['No', ...selectedCols.map(col => fieldLabels[col] || col)];
+
+            const headerRow = worksheet.addRow(headers);
+            headerRow.font = { bold: true };
+            headerRow.alignment = { vertical: 'middle', horizontal: 'center' };
+            headerRow.height = 24;
+
+            worksheet.columns = headers.map((headerText, idx) => {
+                if (includePhoto && idx === headers.length - 1) {
+                    return { header: headerText, key: headerText, width: 16 };
+                }
+                return {
+                    header: headerText,
+                    key: headerText,
+                    width: Math.min(Math.max(headerText.length + 6, 14), 32)
+                };
+            });
+
+            const photoColIndex = includePhoto ? headers.length : -1;
+
+            for (let i = 0; i < rows.length; i++) {
+                const rawRow = rows[i];
+                const photoUrl = rawRow.__foto_url;
+                const rowValues = headers.map(h => {
+                    if (includePhoto && h === fieldLabels.foto_url) return '';
+                    return rawRow[h] ?? '-';
+                });
+
+                const excelRow = worksheet.addRow(rowValues);
+                excelRow.alignment = { vertical: 'middle', wrapText: true };
+
+                if (includePhoto && photoUrl) {
+                    const imgData = await fetchImageForExcel(photoUrl);
+                    if (imgData) {
+                        const imageId = workbook.addImage({
+                            buffer: imgData.buffer,
+                            extension: imgData.extension
+                        });
+                        // Ukuran foto 3:4 (misal 72px x 96px -> tinggi baris ~76pt)
+                        excelRow.height = 78;
+                        worksheet.addImage(imageId, {
+                            tl: { col: photoColIndex - 1 + 0.15, row: excelRow.number - 1 + 0.1 },
+                            ext: { width: 72, height: 96 }
+                        });
+                    } else {
+                        excelRow.height = 26;
+                        excelRow.getCell(photoColIndex).value = 'Foto tidak tersedia';
+                    }
+                } else {
+                    excelRow.height = 24;
+                }
+            }
+
+            const outBuffer = await workbook.xlsx.writeBuffer();
+            const outBlob = new Blob([outBuffer], {
+                type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+            });
+            const downloadUrl = URL.createObjectURL(outBlob);
+            const link = document.createElement('a');
+            link.href = downloadUrl;
+            link.download = fileName;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            setTimeout(() => URL.revokeObjectURL(downloadUrl), 2000);
+        }
 
         function renderFullList(data) {
             const container = document.getElementById('fullListContainer');
@@ -1808,11 +2121,10 @@
                 card.className = "p-4 dark:bg-slate-900/60 bg-white/70 backdrop-blur-md dark:border-slate-800 border-white border rounded-2xl space-y-3 shadow-sm hover:shadow-md transition-shadow";
                 card.innerHTML = `
                     <div class="flex items-center gap-3">
-                        <img src="${item.foto_url || 'https://via.placeholder.com/60x80?text=3x4'}" class="w-12 h-16 object-cover rounded-xl border border-slate-300 dark:border-slate-800 shrink-0">
+                        <img src="${item.foto_url || 'https://via.placeholder.com/60x80?text=3x4'}" onclick="openPhotoPreviewModal('${item.id}')" title="Klik untuk perbesar & download foto" class="w-12 h-16 object-cover rounded-xl border border-slate-300 dark:border-slate-800 shrink-0 cursor-zoom-in hover:opacity-90 active:scale-95 transition-all">
                         <div class="space-y-0.5 flex-1 min-w-0">
                             <div class="flex items-center gap-1.5">
                                 ${statusBadge}
-                                <span class="text-[9px] text-slate-400 font-semibold">${item.nomor_induk || ''}</span>
                             </div>
                             <h4 class="text-xs font-bold dark:text-white text-slate-800 pt-1 truncate">${toTitleCase(item.nama_lengkap)}</h4>
                             <p class="text-[10px] text-slate-500 dark:text-slate-400 truncate">Klp: <strong class="dark:text-slate-200 text-slate-700">${toTitleCase(item.penempatan_kelompok) || '-'}</strong></p>
@@ -1834,14 +2146,61 @@
             const kw = document.getElementById('searchInput').value.toLowerCase();
 
             const res = dataList.filter(i => {
-                const matchKw = (i.nama_lengkap && i.nama_lengkap.toLowerCase().includes(kw)) ||
-                                (i.nomor_induk && i.nomor_induk.toLowerCase().includes(kw));
+                const matchKw = Boolean(i.nama_lengkap && i.nama_lengkap.toLowerCase().includes(kw));
                 const matchYr = !selectedFilterTahun || (getYear(i.tanggal_mulai_tugas) == selectedFilterTahun);
                 const matchSt = !selectedFilterStatus || (getStatusTugas(i) === selectedFilterStatus);
                 return matchKw && matchYr && matchSt;
             });
 
             renderFullList(res);
+        }
+
+        function hitungUmur(dateStr) {
+            if (!dateStr) return null;
+            const lahir = new Date(dateStr);
+            if (Number.isNaN(lahir.getTime())) return null;
+
+            const today = new Date();
+            let tahun = today.getFullYear() - lahir.getFullYear();
+            let bulan = today.getMonth() - lahir.getMonth();
+            const hari = today.getDate() - lahir.getDate();
+
+            if (hari < 0) bulan -= 1;
+            if (bulan < 0) {
+                tahun -= 1;
+                bulan += 12;
+            }
+            if (tahun < 0) return null;
+
+            return {
+                tahun,
+                bulan,
+                label: bulan > 0 ? `${tahun} Tahun ${bulan} Bulan` : `${tahun} Tahun`
+            };
+        }
+
+        function updateUmurNotif(dateStr) {
+            const notifEl = document.getElementById('umurNotif');
+            const umurInput = document.getElementById('umur');
+            if (!notifEl || !umurInput) return;
+
+            const hasil = hitungUmur(dateStr);
+            if (!hasil) {
+                umurInput.value = '';
+                notifEl.textContent = '';
+                notifEl.classList.add('hidden');
+                return;
+            }
+
+            umurInput.value = hasil.label;
+            notifEl.textContent = `🎂 Umur: ${hasil.label}`;
+            notifEl.classList.remove('hidden');
+        }
+
+        const tglLahirEl = document.getElementById('tanggal_lahir');
+        if (tglLahirEl) {
+            tglLahirEl.addEventListener('input', (e) => updateUmurNotif(e.target.value));
+            tglLahirEl.addEventListener('change', (e) => updateUmurNotif(e.target.value));
         }
 
         document.getElementById('searchInput').addEventListener('input', applyFilter);
@@ -2402,7 +2761,7 @@
         document.getElementById('biodataForm').addEventListener('submit', async (e) => {
             e.preventDefault();
             const btn = document.getElementById('btnSubmit');
-            const editId = document.getElementById('edit_id')?.value || '';
+            const editId = document.getElementById('edit_id')?.value.trim() || '';
 
             if (!selectedFormKelompok) {
                 return showModal({ type: 'error', title: 'Kelompok Kosong', message: 'Silakan pilih Desa dan Kelompok penempatan.' });
@@ -2434,14 +2793,17 @@
                     return el ? Boolean(el.checked) : false;
                 };
 
+                const tglLahirVal = getVal('tanggal_lahir').trim();
+                const infoUmur = hitungUmur(tglLahirVal);
+
                 const payload = {
                     status_tugas: selectedFormStatus,
-                    nomor_induk: getVal('nomor_induk').toUpperCase(),
                     nama_lengkap: toTitleCase(getVal('nama_lengkap')),
                     nama_panggilan: toTitleCase(getVal('nama_panggilan')),
                     jenis_kelamin: selectedFormJenisKelamin || null,
                     tempat_lahir: toTitleCase(getVal('tempat_lahir')),
-                    tanggal_lahir: getVal('tanggal_lahir') || null,
+                    tanggal_lahir: tglLahirVal ? tglLahirVal : null,
+                    umur: infoUmur ? infoUmur.label : null,
                     foto_url: fotoUrl,
                     alamat_provinsi: selectedAlamatProvinsi.name ? toTitleCase(selectedAlamatProvinsi.name) : '',
                     alamat_kabupaten: selectedAlamatKabupaten.name ? toTitleCase(selectedAlamatKabupaten.name) : '',
@@ -2487,21 +2849,22 @@
                 resetForm();
                 await fetchBiodata();
 
-                if (isEditing) {
-                    // Bersihkan entri tab 'input' dari stack lalu tampilkan 'daftar'
-                    activityStack = activityStack.filter(act => !(act.type === 'tab' && act.name === 'input'));
-                    if (!activityStack.some(act => act.type === 'tab' && act.name === 'daftar')) {
-                        const depth = (history.state ? history.state.depth : 0) + 1;
-                        activityStack.push({ type: 'tab', name: 'daftar' });
-                        history.pushState({ depth: depth, type: 'tab', name: 'daftar' }, "");
-                    }
-                    switchTab('daftar', false);
-                } else {
-                    switchTab('daftar');
+                if (!activityStack.some(act => act.type === 'tab' && act.name === 'input')) {
+                    const depth = (history.state ? history.state.depth : 0) + 1;
+                    activityStack.push({ type: 'tab', name: 'input' });
+                    history.pushState({ depth: depth, type: 'tab', name: 'input' }, "");
                 }
+                switchTab('input', false);
 
                 hideSaveLoading();
                 showModal({ type: 'success', title: 'Berhasil', message: successMsg });
+            } catch (err) {
+                hideSaveLoading();
+                showModal({
+                    type: 'error',
+                    title: 'Gagal Menyimpan',
+                    message: err && err.message ? err.message : String(err)
+                });
             } finally {
                 hideSaveLoading();
                 btn.disabled = false;
@@ -2509,10 +2872,23 @@
         });
 
         function populatePrintArea(item) {
-            document.getElementById('view_nomor_induk').textContent = item.nomor_induk || '-';
-            document.getElementById('view_nama_lengkap').textContent = toTitleCase(item.nama_lengkap);
+            const infoUmur = hitungUmur(item.tanggal_lahir);
+            const umurTeks = infoUmur ? infoUmur.label : (item.umur || '-');
+
+            let desaPenempatan = '-';
+            Object.keys(MASTER_DESA).forEach(desa => {
+                if (MASTER_DESA[desa].includes(item.penempatan_kelompok)) {
+                    desaPenempatan = desa;
+                }
+            });
+
+            document.getElementById('view_status_tugas').textContent = getStatusTugas(item);
+            document.getElementById('view_nama_lengkap').textContent = toTitleCase(item.nama_lengkap) || '-';
             document.getElementById('view_nama_panggilan').textContent = toTitleCase(item.nama_panggilan) || '-';
+            document.getElementById('view_jenis_kelamin').textContent = item.jenis_kelamin || '-';
             document.getElementById('view_ttl').textContent = `${toTitleCase(item.tempat_lahir) || '-'}, ${formatDate(item.tanggal_lahir)}`;
+            document.getElementById('view_umur').textContent = umurTeks;
+            document.getElementById('view_pendidikan').textContent = item.pendidikan_terakhir || '-';
 
             const alamatParts = [
                 item.alamat_provinsi ? `Prov. ${toTitleCase(item.alamat_provinsi)}` : '',
@@ -2524,7 +2900,6 @@
             ].filter(Boolean);
             document.getElementById('view_alamat').textContent = alamatParts.length ? alamatParts.join(', ') : '-';
 
-            document.getElementById('view_pendidikan').textContent = item.pendidikan_terakhir || '-';
             document.getElementById('view_foto').src = item.foto_url || 'https://via.placeholder.com/120x160?text=3x4';
 
             document.getElementById('view_kelompok_asal').textContent = toTitleCase(item.kelompok_asal) || '-';
@@ -2548,6 +2923,7 @@
             document.getElementById('view_alamat_ortu').textContent = toTitleCase(item.alamat_orang_tua) || '-';
             document.getElementById('view_telp_ortu').textContent = item.no_telp_orang_tua || '-';
 
+            document.getElementById('view_desa_penempatan').textContent = desaPenempatan;
             document.getElementById('view_penempatan').textContent = toTitleCase(item.penempatan_kelompok) || '-';
             document.getElementById('view_tgl_mulai').textContent = formatDate(item.tanggal_mulai_tugas);
             document.getElementById('view_tgl_selesai').textContent = formatDate(item.tanggal_selesai_tugas);
@@ -2558,14 +2934,13 @@
 			if (!item) return;
 			
 			populatePrintArea(item);
+            const infoUmur = hitungUmur(item.tanggal_lahir);
+            const umurTeks = infoUmur ? infoUmur.label : (item.umur || '-');
 
 			const mobilePreviewHTML = `
 				<div class="space-y-4 text-slate-800 dark:text-slate-100">
 					<div class="flex justify-between items-center border-b dark:border-slate-800 border-slate-200 pb-2.5">
 						<div class="flex items-center gap-2">
-							<span class="text-xs bg-sky-500/10 text-sky-500 font-bold px-2.5 py-0.5 rounded-full border border-sky-500/20">
-								${item.nomor_induk || 'NO-ID'}
-							</span>
 							<span class="text-xs font-bold ${getStatusTugas(item) === 'AKTIF' ? 'text-emerald-500' : 'text-amber-500'}">
 								● ${getStatusTugas(item)}
 							</span>
@@ -2574,12 +2949,12 @@
 					</div>
 
 					<div class="flex items-start gap-3.5 bg-slate-50 dark:bg-slate-950/60 p-3.5 rounded-2xl border border-slate-200/80 dark:border-slate-800">
-						<img src="${item.foto_url || 'https://via.placeholder.com/120x160?text=3x4'}" class="w-16 h-20 object-cover rounded-xl border border-slate-300 dark:border-slate-800 shrink-0 shadow-sm">
+						<img src="${item.foto_url || 'https://via.placeholder.com/120x160?text=3x4'}" onclick="openPhotoPreviewModal('${item.id}')" title="Klik untuk perbesar & download foto" class="w-16 h-20 object-cover rounded-xl border border-slate-300 dark:border-slate-800 shrink-0 shadow-sm cursor-zoom-in hover:opacity-90 active:scale-95 transition-all">
 						<div class="space-y-1 min-w-0 flex-1">
 							<h4 class="text-sm font-bold text-slate-900 dark:text-white leading-snug">${toTitleCase(item.nama_lengkap)}</h4>
-							<p class="text-[11px] text-slate-500 dark:text-slate-400">Panggilan: <strong class="text-slate-700 dark:text-slate-200">${toTitleCase(item.nama_panggilan) || '-'}</strong></p>
+							<p class="text-[11px] text-slate-500 dark:text-slate-400">Panggilan: <strong class="text-slate-700 dark:text-slate-200">${toTitleCase(item.nama_panggilan) || '-'}</strong> (${item.jenis_kelamin || '-'})</p>
 							<p class="text-[11px] text-slate-500 dark:text-slate-400">TTL: <span class="text-slate-700 dark:text-slate-200">${toTitleCase(item.tempat_lahir) || '-'}, ${formatDate(item.tanggal_lahir)}</span></p>
-							<p class="text-[11px] text-slate-500 dark:text-slate-400">Pendidikan: <span class="text-slate-700 dark:text-slate-200">${item.pendidikan_terakhir || '-'}</span></p>
+							<p class="text-[11px] text-slate-500 dark:text-slate-400">Umur: <strong class="text-sky-500">${umurTeks}</strong> | Pend: <span class="text-slate-700 dark:text-slate-200">${item.pendidikan_terakhir || '-'}</span></p>
 						</div>
 					</div>
 
@@ -2598,13 +2973,13 @@
 
 						<div class="p-3 dark:bg-slate-950/40 bg-slate-50 border border-slate-200 dark:border-slate-800 rounded-2xl space-y-1">
 							<p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">🏡 Alamat Domisili</p>
-							<p class="text-slate-700 dark:text-slate-200 leading-snug">Dk. ${toTitleCase(item.alamat_desa)}, RT/RW ${item.alamat_rt_rw || '-'}, Kec. ${toTitleCase(item.alamat_kecamatan)}, Kab. ${toTitleCase(item.alamat_kabupaten)}</p>
+							<p class="text-slate-700 dark:text-slate-200 leading-snug">Ds/Kel. ${toTitleCase(item.alamat_desa) || '-'}, Dsn. ${toTitleCase(item.alamat_dusun) || '-'}, RT/RW ${item.alamat_rt_rw || '-'}, Kec. ${toTitleCase(item.alamat_kecamatan) || '-'}, ${toTitleCase(item.alamat_kabupaten) || '-'}, Prov. ${toTitleCase(item.alamat_provinsi) || '-'}</p>
 						</div>
 
 						<div class="grid grid-cols-2 gap-2">
 							<div class="p-2.5 dark:bg-slate-950/40 bg-slate-50 border border-slate-200 dark:border-slate-800 rounded-xl space-y-0.5">
 								<p class="text-[9px] font-bold text-slate-400 uppercase">👨‍👩‍👦 Orang Tua</p>
-								<p class="font-semibold truncate text-[11px] text-slate-700 dark:text-slate-200">${toTitleCase(item.nama_ayah) || '-'}</p>
+								<p class="font-semibold truncate text-[11px] text-slate-700 dark:text-slate-200">${toTitleCase(item.nama_ayah) || '-'} / ${toTitleCase(item.nama_ibu) || '-'}</p>
 								<p class="text-[10px] text-slate-500 truncate">${item.no_telp_orang_tua || '-'}</p>
 							</div>
 							<div class="p-2.5 dark:bg-slate-950/40 bg-slate-50 border border-slate-200 dark:border-slate-800 rounded-xl space-y-0.5">
@@ -2698,11 +3073,11 @@
             setVal('alamat_dusun', item.alamat_dusun || '');
             setVal('alamat_rt_rw', item.alamat_rt_rw || '');
 
-            setVal('nomor_induk', item.nomor_induk || '');
             setVal('nama_lengkap', item.nama_lengkap || '');
             setVal('nama_panggilan', item.nama_panggilan || '');
             setVal('tempat_lahir', item.tempat_lahir || '');
             setVal('tanggal_lahir', item.tanggal_lahir || '');
+            updateUmurNotif(item.tanggal_lahir || '');
             setVal('pendidikan_terakhir', item.pendidikan_terakhir || '');
 
             setVal('kelompok_asal', item.kelompok_asal || '');
@@ -2773,6 +3148,7 @@
             document.getElementById('btnAlamatDesaLabel').querySelector('span').textContent = '-- Pilih Kecamatan Terlebih Dahulu --';
 
             clearSelectedFoto();
+            updateUmurNotif('');
 
             document.getElementById('formTitle').innerHTML = `<span>📝</span> Formulir Biodata`;
             document.getElementById('btnSubmit').textContent = 'Simpan Data Biodata';
