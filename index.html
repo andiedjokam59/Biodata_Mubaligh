@@ -29,7 +29,6 @@
             const img = new Image();
             img.crossOrigin = 'anonymous';
             img.onload = function () {
-                // Ikon presisi untuk iOS Apple Touch Icon (dengan padding aman & latar gelap solid)
                 const iosCanvas = document.createElement('canvas');
                 iosCanvas.width = 180;
                 iosCanvas.height = 180;
@@ -76,7 +75,6 @@
     <style>
         body { font-family: 'Inter', sans-serif; }
         
-        /* ANIMASI BACKGROUND GLOWING BLOBS */
         @keyframes blobMotion1 {
             0%, 100% { transform: translate(0px, 0px) rotate(0deg) scale(1); }
             33% { transform: translate(60px, -80px) rotate(120deg) scale(1.25); }
@@ -867,6 +865,124 @@
             }
         }
 
+        // ================= LOGIKA MODAL AKTIF =================
+		function renderModalAktifItems() {
+            const aktifList = dataList.filter(d => getStatusTugas(d) === 'AKTIF');
+            const titleEl = document.getElementById('modalAktifTitleCount');
+            if (titleEl) titleEl.textContent = aktifList.length;
+
+            if (aktifList.length === 0) {
+                return `<p class="text-xs text-slate-400 text-center py-4">Belum ada personil bertugas aktif.</p>`;
+            }
+
+            return aktifList.map(item => `
+                <div class="p-3 dark:bg-slate-950 bg-slate-50 border dark:border-slate-800 border-slate-200 rounded-2xl flex items-center gap-3">
+                    <img src="${item.foto_url || 'https://via.placeholder.com/60x80?text=3x4'}" class="w-10 h-12 object-cover rounded-lg shrink-0">
+                    <div class="flex-1 min-w-0">
+                        <h5 class="text-xs font-bold truncate">${toTitleCase(item.nama_lengkap)}</h5>
+                        <p class="text-[10px] text-sky-500 font-semibold truncate">Klp: ${toTitleCase(item.penempatan_kelompok) || '-'}</p>
+                        <p class="text-[9px] text-slate-400">Asal: ${toTitleCase(item.daerah_asal) || '-'}</p>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" onclick="editData('${item.id}')" class="px-2.5 py-1.5 bg-amber-500/15 text-amber-500 border border-amber-500/30 text-[10px] font-bold rounded-xl active:scale-95 transition-all">
+                            Edit
+                        </button>
+                        <button type="button" onclick="viewData('${item.id}')" class="px-2.5 py-1.5 bg-sky-500 text-white text-[10px] font-bold rounded-xl active:scale-95 transition-all shadow-sm">
+                            Detail
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        window.openModalAktif = () => {
+            const aktifList = dataList.filter(d => getStatusTugas(d) === 'AKTIF');
+            const itemsHTML = renderModalAktifItems();
+
+            const html = `
+                <div class="space-y-4">
+                    <div class="flex justify-between items-center border-b dark:border-slate-800 border-slate-200 pb-2">
+                        <h3 class="text-sm font-bold text-emerald-500 flex items-center gap-1.5">
+                            <span>🟢</span> Personil Tugas Aktif (<span id="modalAktifTitleCount">${aktifList.length}</span>)
+                        </h3>
+                        <button type="button" onclick="closeCurrentActivity()" class="text-slate-400 hover:text-slate-200 text-sm font-bold px-2 py-1">✕</button>
+                    </div>
+                    <div id="aktifListContainer" class="space-y-2.5 max-h-[60vh] overflow-y-auto pr-1">
+                        ${itemsHTML}
+                    </div>
+                    <div class="pt-1 border-t dark:border-slate-800 border-slate-200 flex justify-end">
+                        <button type="button" onclick="closeCurrentActivity()" class="px-4 py-2 dark:bg-slate-800 bg-slate-200 text-slate-700 dark:text-slate-300 text-xs font-semibold rounded-xl active:scale-95 transition-all">Tutup</button>
+                    </div>
+                </div>
+            `;
+            pushModalInstance('modal-aktif', html);
+        };
+
+        // ================= LOGIKA MODAL PURNA (SAMA DENGAN AKTIF, BEDA PENGAMBILAN DATA) =================
+        function renderModalPurnaItems() {
+            const purnaList = dataList.filter(d => getStatusTugas(d) === 'PURNA');
+            const titleEl = document.getElementById('modalPurnaTitleCount');
+            if (titleEl) titleEl.textContent = purnaList.length;
+
+            if (purnaList.length === 0) {
+                return `<p class="text-xs text-slate-400 text-center py-4">Belum ada personil purna tugas.</p>`;
+            }
+
+            return purnaList.map(item => `
+                <div class="p-3 dark:bg-slate-950 bg-slate-50 border dark:border-slate-800 border-slate-200 rounded-2xl flex items-center gap-3">
+                    <img src="${item.foto_url || 'https://via.placeholder.com/60x80?text=3x4'}" class="w-10 h-12 object-cover rounded-lg shrink-0">
+                    <div class="flex-1 min-w-0">
+                        <h5 class="text-xs font-bold truncate">${toTitleCase(item.nama_lengkap)}</h5>
+                        <p class="text-[10px] text-amber-500 font-semibold truncate">Klp: ${toTitleCase(item.penempatan_kelompok) || '-'}</p>
+                        <p class="text-[9px] text-slate-400">Asal: ${toTitleCase(item.daerah_asal) || '-'}</p>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" onclick="editData('${item.id}')" class="px-2.5 py-1.5 bg-amber-500/15 text-amber-500 border border-amber-500/30 text-[10px] font-bold rounded-xl active:scale-95 transition-all">
+                            Edit
+                        </button>
+                        <button type="button" onclick="viewData('${item.id}')" class="px-2.5 py-1.5 bg-amber-500 text-white text-[10px] font-bold rounded-xl active:scale-95 transition-all shadow-sm">
+                            Detail
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        window.openModalPurna = () => {
+            const purnaList = dataList.filter(d => getStatusTugas(d) === 'PURNA');
+            const itemsHTML = renderModalPurnaItems();
+
+            const html = `
+                <div class="space-y-4">
+                    <div class="flex justify-between items-center border-b dark:border-slate-800 border-slate-200 pb-2">
+                        <h3 class="text-sm font-bold text-amber-500 flex items-center gap-1.5">
+                            <span>🟡</span> Personil Purna Tugas (<span id="modalPurnaTitleCount">${purnaList.length}</span>)
+                        </h3>
+                        <button type="button" onclick="closeCurrentActivity()" class="text-slate-400 hover:text-slate-200 text-sm font-bold px-2 py-1">✕</button>
+                    </div>
+                    <div id="purnaListContainer" class="space-y-2.5 max-h-[60vh] overflow-y-auto pr-1">
+                        ${itemsHTML}
+                    </div>
+                    <div class="pt-1 border-t dark:border-slate-800 border-slate-200 flex justify-end">
+                        <button type="button" onclick="closeCurrentActivity()" class="px-4 py-2 dark:bg-slate-800 bg-slate-200 text-slate-700 dark:text-slate-300 text-xs font-semibold rounded-xl active:scale-95 transition-all">Tutup</button>
+                    </div>
+                </div>
+            `;
+            pushModalInstance('modal-purna', html);
+        };
+
+        function refreshOpenModalsAfterDataChange() {
+            const aktifContainer = document.getElementById('aktifListContainer');
+            if (aktifContainer) {
+                aktifContainer.innerHTML = renderModalAktifItems();
+            }
+
+            const purnaContainer = document.getElementById('purnaListContainer');
+            if (purnaContainer) {
+                purnaContainer.innerHTML = renderModalPurnaItems();
+            }
+        }
+
         function initTheme() {
             const savedTheme = localStorage.getItem('theme');
             if (savedTheme) {
@@ -935,7 +1051,9 @@
         }
 
         function syncNavigationUI() {
-            // Tentukan tab aktif terakhir di stack (default: 'home')
+            const topEntry = activityStack[activityStack.length - 1];
+            const isTabOnTop = topEntry && topEntry.type === 'tab';
+
             const topTabEntry = [...activityStack].reverse().find(item => item.type === 'tab');
             const activeTabName = topTabEntry ? topTabEntry.name : 'home';
 
@@ -943,20 +1061,19 @@
                 el.classList.toggle('hidden', el.id !== `tab-${activeTabName}`);
             });
 
-            // Sinkronkan urutan & z-index modal sesuai urutan di activityStack
             const modalEntries = activityStack.filter(item => item.type === 'modal');
             modalEntries.forEach((entry, idx) => {
                 const zIndex = 60 + idx * 10;
-                if (entry.id === 'customModal') {
-                    const customEl = document.getElementById('customModal');
-                    if (customEl) {
-                        customEl.style.zIndex = zIndex;
-                        customEl.classList.remove('hidden');
-                    }
-                } else {
-                    const modalEl = document.getElementById(entry.id);
-                    if (modalEl) {
-                        modalEl.style.zIndex = zIndex;
+                const modalEl = entry.id === 'customModal'
+                    ? document.getElementById('customModal')
+                    : document.getElementById(entry.id);
+
+                if (modalEl) {
+                    modalEl.style.zIndex = zIndex;
+                    if (isTabOnTop) {
+                        modalEl.classList.add('hidden');
+                    } else {
+                        modalEl.classList.remove('hidden');
                     }
                 }
             });
@@ -991,7 +1108,6 @@
             if (!tabName) return;
 
             if (tabName === 'home') {
-                // Kembali langsung ke home: bersihkan semua aktivitas di atas home jika ada
                 const countToPop = activityStack.length;
                 activityStack.slice().reverse().forEach(entry => destroyActivityEntry(entry));
                 activityStack = [];
@@ -1022,7 +1138,6 @@
         };
 
         window.pushModalInstance = (modalId, htmlContent, onModalClose = null) => {
-            // Jika modal dengan ID sama sudah ada, hapus dulu entri lamanya agar urutan tetap akurat
             const existingIdx = activityStack.findIndex(a => a.type === 'modal' && a.id === modalId);
             if (existingIdx !== -1) {
                 const [existingEntry] = activityStack.splice(existingIdx, 1);
@@ -1148,48 +1263,6 @@
             }
         };
 
-        window.deleteData = (id) => {
-            const item = dataList.find(d => String(d.id) === String(id));
-            const namaTarget = item && item.nama_lengkap ? ` (${toTitleCase(item.nama_lengkap)})` : '';
-
-            showModal({
-                type: 'confirm',
-                title: 'Konfirmasi Hapus',
-                message: `Hapus data biodata${namaTarget} ini secara permanen?`,
-                onConfirm: async () => {
-                    showSaveLoading();
-                    try {
-                        const { error } = await supabase
-                            .from('muballigh_biodata')
-                            .delete()
-                            .eq('id', id);
-
-                        if (error) throw error;
-
-                        dataList = dataList.filter(d => String(d.id) !== String(id));
-                        updateDashboardStats();
-                        renderDesaSebaran();
-                        renderRecentPersons();
-                        applyFilter();
-
-                        hideSaveLoading();
-                        showModal({
-                            type: 'success',
-                            title: 'Berhasil Dihapus',
-                            message: 'Data biodata berhasil dihapus.'
-                        });
-                    } catch (err) {
-                        hideSaveLoading();
-                        showModal({
-                            type: 'error',
-                            title: 'Gagal Menghapus',
-                            message: err && err.message ? err.message : String(err)
-                        });
-                    }
-                }
-            });
-        };
-
         function toTitleCase(str) {
             return str ? str.toLowerCase().replace(/(?:^|\s|-)\S/g, a => a.toUpperCase()) : '';
         }
@@ -1228,6 +1301,7 @@
                 renderDesaSebaran();
                 renderRecentPersons();
                 renderFullList(dataList);
+                refreshOpenModalsAfterDataChange();
             } catch (err) {
                 console.error(err);
                 showModal({ type: 'error', title: 'Gagal Memuat', message: err.message });
@@ -1280,6 +1354,37 @@
             });
 
             container.innerHTML = html;
+        }
+
+        function renderRecentPersons() {
+            const container = document.getElementById('recentContainer');
+            if (!container) return;
+
+            if (!Array.isArray(dataList) || dataList.length === 0) {
+                container.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Belum ada data personil.</p>`;
+                return;
+            }
+
+            const recentItems = dataList.slice(0, 5);
+            container.innerHTML = recentItems.map(item => {
+                const status = getStatusTugas(item);
+                const statusDot = status === 'AKTIF' ? 'bg-emerald-500' : 'bg-amber-500';
+                return `
+                    <div class="p-2.5 dark:bg-slate-950/60 bg-white/70 backdrop-blur-md border border-slate-200/80 dark:border-slate-800 rounded-xl flex items-center gap-2.5">
+                        <img src="${item.foto_url || 'https://via.placeholder.com/60x80?text=3x4'}" onclick="openPhotoPreviewModal('${item.id}')" class="w-9 h-11 object-cover rounded-lg border border-slate-300 dark:border-slate-800 shrink-0 cursor-zoom-in">
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center gap-1.5">
+                                <span class="w-1.5 h-1.5 rounded-full ${statusDot} shrink-0"></span>
+                                <h5 class="text-xs font-bold dark:text-slate-100 text-slate-800 truncate">${toTitleCase(item.nama_lengkap)}</h5>
+                            </div>
+                            <p class="text-[10px] text-slate-500 dark:text-slate-400 truncate">Klp: ${toTitleCase(item.penempatan_kelompok) || '-'}</p>
+                        </div>
+                        <button type="button" onclick="viewData('${item.id}')" class="px-2.5 py-1 bg-sky-500/15 text-sky-500 border border-sky-500/25 text-[10px] font-bold rounded-lg active:scale-95 transition-all shrink-0">
+                            Detail
+                        </button>
+                    </div>
+                `;
+            }).join('');
         }
 
         window.openPhotoPreviewModal = (id) => {
@@ -1346,155 +1451,6 @@
                 setTimeout(() => URL.revokeObjectURL(blobUrl), 2000);
             } catch (err) {
                 window.open(item.foto_url, '_blank', 'noopener');
-            }
-        };
-
-        function renderRecentPersons() {
-            const container = document.getElementById('recentContainer');
-            if (!container) return;
-
-            const recentList = dataList.slice(0, 3);
-            if (recentList.length === 0) {
-                container.innerHTML = `<p class="text-xs text-slate-400 text-center py-2">Belum ada data muballigh.</p>`;
-                return;
-            }
-
-            container.innerHTML = recentList.map(item => `
-                <div class="p-2.5 dark:bg-slate-950/60 bg-white/70 backdrop-blur-md border dark:border-slate-800 border-slate-200/80 rounded-xl flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-2.5 min-w-0">
-                        <img src="${item.foto_url || 'https://via.placeholder.com/60x80?text=3x4'}" onclick="openPhotoPreviewModal('${item.id}')" title="Klik untuk perbesar & download foto" class="w-8 h-10 object-cover rounded-lg shrink-0 cursor-zoom-in hover:opacity-90 active:scale-95 transition-all">
-                        <div class="min-w-0">
-                            <h5 class="text-xs font-bold truncate dark:text-slate-100 text-slate-800">${toTitleCase(item.nama_lengkap)}</h5>
-                            <p class="text-[9px] text-slate-400 truncate">Klp: ${toTitleCase(item.penempatan_kelompok) || '-'}</p>
-                        </div>
-                    </div>
-                    <button onclick="viewData('${item.id}')" class="px-2 py-1 bg-sky-500/10 text-sky-500 text-[10px] font-bold rounded-lg border border-sky-500/20 shrink-0">
-                        Detail
-                    </button>
-                </div>
-            `).join('');
-        }
-
-        window.openModalAktif = () => {
-            const aktifList = dataList.filter(d => getStatusTugas(d) === 'AKTIF');
-            let itemsHTML = '';
-
-            if (aktifList.length === 0) {
-                itemsHTML = `<p class="text-xs text-slate-400 text-center py-4">Belum ada personil bertugas aktif.</p>`;
-            } else {
-                itemsHTML = aktifList.map(item => `
-                    <div class="p-3 dark:bg-slate-950 bg-slate-50 border dark:border-slate-800 border-slate-200 rounded-2xl flex items-center gap-3">
-                        <img src="${item.foto_url || 'https://via.placeholder.com/60x80?text=3x4'}" class="w-10 h-12 object-cover rounded-lg shrink-0">
-                        <div class="flex-1 min-w-0">
-                            <h5 class="text-xs font-bold truncate">${toTitleCase(item.nama_lengkap)}</h5>
-                            <p class="text-[10px] text-sky-500 font-semibold truncate">Klp: ${toTitleCase(item.penempatan_kelompok) || '-'}</p>
-                            <p class="text-[9px] text-slate-400">Asal: ${toTitleCase(item.daerah_asal) || '-'}</p>
-                        </div>
-                        <button type="button" onclick="viewData('${item.id}')" class="px-2.5 py-1.5 bg-sky-500 text-white text-[10px] font-bold rounded-xl active:scale-95 transition-all shrink-0 shadow-sm">
-                            Detail
-                        </button>
-                    </div>
-                `).join('');
-            }
-
-            const html = `
-                <div class="space-y-4">
-                    <div class="flex justify-between items-center border-b dark:border-slate-800 border-slate-200 pb-2">
-                        <h3 class="text-sm font-bold text-emerald-500 flex items-center gap-1.5">
-                            <span>🟢</span> Personil Tugas Aktif (${aktifList.length})
-                        </h3>
-                        <button type="button" onclick="closeCurrentActivity()" class="text-slate-400 hover:text-slate-200 text-sm font-bold px-2 py-1">✕</button>
-                    </div>
-                    <div class="space-y-2.5 max-h-[60vh] overflow-y-auto pr-1">
-                        ${itemsHTML}
-                    </div>
-                    <div class="pt-1 border-t dark:border-slate-800 border-slate-200 flex justify-end">
-                        <button type="button" onclick="closeCurrentActivity()" class="px-4 py-2 dark:bg-slate-800 bg-slate-200 text-slate-700 dark:text-slate-300 text-xs font-semibold rounded-xl active:scale-95 transition-all">Tutup</button>
-                    </div>
-                </div>
-            `;
-            pushModalInstance('modal-aktif', html);
-        };
-
-        window.openModalPurna = () => {
-            renderModalPurnaContent('', true);
-        };
-
-        window.renderModalPurnaContent = (kw = '', isFirstOpen = false) => {
-            const purnaList = dataList.filter(d => getStatusTugas(d) === 'PURNA' && 
-                (!kw || (d.nama_lengkap && d.nama_lengkap.toLowerCase().includes(kw.toLowerCase())))
-            );
-
-            let itemsHTML = purnaList.length === 0 ? 
-                `<p class="text-xs text-slate-400 text-center py-4">Data purna tugas tidak ditemukan.</p>` :
-                purnaList.map(item => `
-                    <div class="p-3 dark:bg-slate-950 bg-slate-50 border dark:border-slate-800 border-slate-200 rounded-2xl flex items-center gap-3">
-                        <img src="${item.foto_url || 'https://via.placeholder.com/60x80?text=3x4'}" class="w-10 h-12 object-cover rounded-lg shrink-0">
-                        <div class="flex-1 min-w-0">
-                            <h5 class="text-xs font-bold truncate">${toTitleCase(item.nama_lengkap)}</h5>
-                            <p class="text-[10px] text-amber-500 font-semibold truncate">Purna: ${toTitleCase(item.penempatan_kelompok) || '-'}</p>
-                            <p class="text-[9px] text-slate-400">Selesai: ${formatDate(item.tanggal_selesai_tugas)}</p>
-                        </div>
-                        <button onclick="viewData('${item.id}')" class="px-2.5 py-1.5 bg-amber-500 text-white text-[10px] font-bold rounded-xl active:scale-95 transition-all shrink-0 shadow-sm">
-                            Detail
-                        </button>
-                    </div>
-                `).join('');
-
-            const html = `
-                <div class="space-y-4">
-                    <div class="flex justify-between items-center border-b dark:border-slate-800 border-slate-200 pb-2">
-                        <h3 class="text-sm font-bold text-amber-500 flex items-center gap-1.5">
-                            <span>🟡</span> Muballigh Purna Tugas (${purnaList.length})
-                        </h3>
-                        <button type="button" onclick="closeCurrentActivity()" class="text-slate-400 hover:text-slate-200 text-sm font-bold px-2 py-1">✕</button>
-                    </div>
-
-                    <div class="flex gap-2">
-                        <input type="text" id="purnaSearchInput" value="${kw}" placeholder="Filter nama..." oninput="updateModalPurnaDOM(this.value)" class="flex-1 dark:bg-slate-950 bg-slate-100 border dark:border-slate-800 border-slate-300 rounded-xl p-2 text-xs outline-none">
-                        <button type="button" onclick="exportPurnaOnly()" title="Ekspor Khusus Purna" class="px-3 py-2 bg-amber-500 text-white rounded-xl text-xs font-bold active:scale-95 transition-all shrink-0 flex items-center gap-1">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-                            <span>Ekspor</span>
-                        </button>
-                    </div>
-
-                    <div id="purnaListContainer" class="space-y-2.5 max-h-[50vh] overflow-y-auto pr-1">
-                        ${itemsHTML}
-                    </div>
-
-                    <div class="pt-1 border-t dark:border-slate-800 border-slate-200 flex justify-end">
-                        <button type="button" onclick="closeCurrentActivity()" class="px-4 py-2 dark:bg-slate-800 bg-slate-200 text-slate-700 dark:text-slate-300 text-xs font-semibold rounded-xl active:scale-95 transition-all">Tutup</button>
-                    </div>
-                </div>
-            `;
-
-            if (isFirstOpen) {
-                pushModalInstance('modal-purna', html);
-            }
-        };
-
-        window.updateModalPurnaDOM = (kw) => {
-            const purnaList = dataList.filter(d => getStatusTugas(d) === 'PURNA' && 
-                (!kw || (d.nama_lengkap && d.nama_lengkap.toLowerCase().includes(kw.toLowerCase())))
-            );
-
-            const container = document.getElementById('purnaListContainer');
-            if (container) {
-                container.innerHTML = purnaList.length === 0 ? 
-                    `<p class="text-xs text-slate-400 text-center py-4">Data purna tugas tidak ditemukan.</p>` :
-                    purnaList.map(item => `
-                        <div class="p-3 dark:bg-slate-950 bg-slate-50 border dark:border-slate-800 border-slate-200 rounded-2xl flex items-center gap-3">
-                            <img src="${item.foto_url || 'https://via.placeholder.com/60x80?text=3x4'}" class="w-10 h-12 object-cover rounded-lg shrink-0">
-                            <div class="flex-1 min-w-0">
-                                <h5 class="text-xs font-bold truncate">${toTitleCase(item.nama_lengkap)}</h5>
-                                <p class="text-[10px] text-amber-500 font-semibold truncate">Purna: ${toTitleCase(item.penempatan_kelompok) || '-'}</p>
-                                <p class="text-[9px] text-slate-400">Selesai: ${formatDate(item.tanggal_selesai_tugas)}</p>
-                            </div>
-                            <button onclick="viewData('${item.id}')" class="px-2.5 py-1.5 bg-amber-500 text-white text-[10px] font-bold rounded-xl active:scale-95 transition-all shrink-0 shadow-sm">
-                                Detail
-                            </button>
-                        </div>
-                    `).join('');
             }
         };
 
@@ -1629,7 +1585,8 @@
         window.selectFilterStatus = (val) => {
             selectedFilterStatus = val;
             const labelMap = { '': '-- Semua Status --', 'AKTIF': '🟢 Tugas Aktif', 'PURNA': '🟡 Purna Tugas' };
-            document.getElementById('btnFilterStatusLabel').querySelector('span').textContent = labelMap[val];
+            const btnStatusSpan = document.getElementById('btnFilterStatusLabel')?.querySelector('span');
+            if (btnStatusSpan) btnStatusSpan.textContent = labelMap[val];
             closeCurrentActivity();
             applyFilter();
         };
@@ -1661,7 +1618,8 @@
 
         window.selectFilterTahun = (val) => {
             selectedFilterTahun = val;
-            document.getElementById('btnFilterTahunLabel').querySelector('span').textContent = val ? `Tahun ${val}` : '-- Semua Tahun --';
+            const btnTahunSpan = document.getElementById('btnFilterTahunLabel')?.querySelector('span');
+            if (btnTahunSpan) btnTahunSpan.textContent = val ? `Tahun ${val}` : '-- Semua Tahun --';
             closeCurrentActivity();
             applyFilter();
         };
@@ -2186,7 +2144,6 @@
                             buffer: imgData.buffer,
                             extension: imgData.extension
                         });
-                        // Ukuran foto 3:4 (misal 72px x 96px -> tinggi baris ~76pt)
                         excelRow.height = 78;
                         worksheet.addImage(imageId, {
                             tl: { col: photoColIndex - 1 + 0.15, row: excelRow.number - 1 + 0.1 },
@@ -2643,7 +2600,7 @@
 			if (!cropState.img) return;
 
 			const outW = 600;
-			const outH = 800; // Rasio presisi 3:4
+			const outH = 800;
 			const ratioScale = outW / cropState.stageW;
 
 			const outCanvas = document.createElement('canvas');
@@ -2961,7 +2918,12 @@
 
                 resetForm();
                 await fetchBiodata();
-                syncNavigationUI();
+
+                if (isEditing) {
+                    closeCurrentActivity();
+                } else {
+                    syncNavigationUI();
+                }
 
                 hideSaveLoading();
                 showModal({ type: 'success', title: 'Berhasil', message: successMsg });
@@ -3273,12 +3235,12 @@
 
                         if (error) throw error;
 
-                        // Hapus langsung dari state lokal agar UI langsung terupdate seketika
                         dataList = dataList.filter(d => String(d.id) !== String(id));
                         updateDashboardStats();
                         renderDesaSebaran();
                         renderRecentPersons();
                         applyFilter();
+                        refreshOpenModalsAfterDataChange();
 
                         hideSaveLoading();
                         setTimeout(() => {
