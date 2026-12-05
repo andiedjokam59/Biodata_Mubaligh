@@ -927,23 +927,93 @@
         }
 
         let activityStack = [];
-        let isBackProcessing = false;
+        let navSeq = 0;
+        let ignoreNextPopState = false;
 
-        if (!history.state) {
-            history.replaceState({ depth: 0, type: 'home' }, "");
+        if (!history.state || typeof history.state.navId !== 'number') {
+            history.replaceState({ navId: 0, base: true }, '');
         }
 
-        window.switchTab = (tabName, pushState = true) => {
-            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
-            const targetTab = document.getElementById(`tab-${tabName}`);
-            if (targetTab) targetTab.classList.remove('hidden');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+        function syncNavigationUI() {
+            // Tentukan tab aktif terakhir di stack (default: 'home')
+            const topTabEntry = [...activityStack].reverse().find(item => item.type === 'tab');
+            const activeTabName = topTabEntry ? topTabEntry.name : 'home';
 
-            if (pushState && tabName !== 'home') {
-                const depth = (history.state ? history.state.depth : 0) + 1;
-                activityStack.push({ type: 'tab', name: tabName });
-                history.pushState({ depth: depth, type: 'tab', name: tabName }, "");
+            document.querySelectorAll('.tab-content').forEach(el => {
+                el.classList.toggle('hidden', el.id !== `tab-${activeTabName}`);
+            });
+
+            // Sinkronkan urutan & z-index modal sesuai urutan di activityStack
+            const modalEntries = activityStack.filter(item => item.type === 'modal');
+            modalEntries.forEach((entry, idx) => {
+                const zIndex = 60 + idx * 10;
+                if (entry.id === 'customModal') {
+                    const customEl = document.getElementById('customModal');
+                    if (customEl) {
+                        customEl.style.zIndex = zIndex;
+                        customEl.classList.remove('hidden');
+                    }
+                } else {
+                    const modalEl = document.getElementById(entry.id);
+                    if (modalEl) {
+                        modalEl.style.zIndex = zIndex;
+                    }
+                }
+            });
+        }
+
+        function pushActivity(entry) {
+            navSeq += 1;
+            const item = { ...entry, navId: navSeq };
+            activityStack.push(item);
+            history.pushState({ navId: item.navId }, '');
+            syncNavigationUI();
+        }
+
+        function destroyActivityEntry(entry) {
+            if (!entry) return;
+            if (entry.type === 'modal') {
+                if (entry.id === 'customModal') {
+                    const customEl = document.getElementById('customModal');
+                    if (customEl) customEl.classList.add('hidden');
+                } else {
+                    const el = document.getElementById(entry.id);
+                    if (el) el.remove();
+                }
+                if (typeof entry.onClose === 'function') {
+                    entry.onClose();
+                }
             }
+            syncNavigationUI();
+        }
+
+        window.switchTab = (tabName) => {
+            if (!tabName) return;
+
+            if (tabName === 'home') {
+                // Kembali langsung ke home: bersihkan semua aktivitas di atas home jika ada
+                const countToPop = activityStack.length;
+                activityStack.slice().reverse().forEach(entry => destroyActivityEntry(entry));
+                activityStack = [];
+                syncNavigationUI();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+
+                if (countToPop > 0) {
+                    ignoreNextPopState = true;
+                    history.go(-countToPop);
+                }
+                return;
+            }
+
+            const topEntry = activityStack[activityStack.length - 1];
+            if (topEntry && topEntry.type === 'tab' && topEntry.name === tabName) {
+                syncNavigationUI();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                return;
+            }
+
+            pushActivity({ type: 'tab', name: tabName });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         };
 
         window.openAddNewForm = () => {
@@ -952,13 +1022,17 @@
         };
 
         window.pushModalInstance = (modalId, htmlContent, onModalClose = null) => {
-            const container = document.getElementById('modalStackContainer');
-            const zIndex = 50 + (activityStack.filter(a => a.type === 'modal').length * 10);
+            // Jika modal dengan ID sama sudah ada, hapus dulu entri lamanya agar urutan tetap akurat
+            const existingIdx = activityStack.findIndex(a => a.type === 'modal' && a.id === modalId);
+            if (existingIdx !== -1) {
+                const [existingEntry] = activityStack.splice(existingIdx, 1);
+                destroyActivityEntry(existingEntry);
+            }
 
+            const container = document.getElementById('modalStackContainer');
             const overlay = document.createElement('div');
             overlay.id = modalId;
-            overlay.className = `fixed inset-0 bg-black/75 flex items-center justify-center p-4 overflow-y-auto no-print backdrop-blur-sm`;
-            overlay.style.zIndex = zIndex;
+            overlay.className = 'fixed inset-0 bg-black/75 flex items-center justify-center p-4 overflow-y-auto no-print backdrop-blur-sm modal-animate';
 
             overlay.innerHTML = `
                 <div class="dark:bg-slate-900 bg-white dark:text-slate-100 text-slate-800 rounded-3xl shadow-2xl max-w-sm w-full p-5 border dark:border-slate-800 border-slate-200 modal-animate my-auto">
@@ -967,52 +1041,31 @@
             `;
 
             container.appendChild(overlay);
-
-            const depth = (history.state ? history.state.depth : 0) + 1;
-            activityStack.push({ type: 'modal', id: modalId, onClose: onModalClose });
-            history.pushState({ depth: depth, type: 'modal', id: modalId }, "");
+            pushActivity({ type: 'modal', id: modalId, onClose: onModalClose });
         };
 
-        window.closeCurrentActivity = (triggerHistoryBack = true) => {
+        window.closeCurrentActivity = (fromPopState = false) => {
             if (activityStack.length === 0) return;
 
-            const topActivity = activityStack.pop();
+            const poppedEntry = activityStack.pop();
+            destroyActivityEntry(poppedEntry);
 
-            if (topActivity.type === 'modal') {
-                if (topActivity.id === 'customModal') {
-                    const customEl = document.getElementById('customModal');
-                    if (customEl) customEl.classList.add('hidden');
-                } else {
-                    const el = document.getElementById(topActivity.id);
-                    if (el) el.remove();
-                }
-                if (topActivity.onClose) topActivity.onClose();
-            } else if (topActivity.type === 'tab') {
-                document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
-                const prevTab = activityStack.filter(a => a.type === 'tab').pop();
-                if (prevTab) {
-                    const prevEl = document.getElementById(`tab-${prevTab.name}`);
-                    if (prevEl) prevEl.classList.remove('hidden');
-                } else {
-                    const homeEl = document.getElementById('tab-home');
-                    if (homeEl) homeEl.classList.remove('hidden');
-                }
-            }
-
-            if (triggerHistoryBack) {
-                isBackProcessing = true;
+            if (!fromPopState) {
+                ignoreNextPopState = true;
                 history.back();
             }
         };
 
         window.addEventListener('popstate', () => {
-            if (isBackProcessing) {
-                isBackProcessing = false;
+            if (ignoreNextPopState) {
+                ignoreNextPopState = false;
                 return;
             }
 
             if (activityStack.length > 0) {
-                closeCurrentActivity(false);
+                closeCurrentActivity(true);
+            } else {
+                syncNavigationUI();
             }
         });
 
@@ -1053,7 +1106,7 @@
                 btnOk.className = 'px-3 py-2 bg-red-600 hover:bg-red-700 text-white text-xs font-semibold rounded-xl flex-1 active:scale-95 transition-all';
                 btnOk.textContent = 'Ya, Hapus';
                 btnOk.onclick = async () => {
-                    closeCustomModal(false);
+                    closeCustomModal();
                     if (onConfirm) await onConfirm();
                 };
 
@@ -1068,15 +1121,14 @@
                 actionsEl.appendChild(btnOk);
             }
 
-            if (!activityStack.some(a => a.type === 'modal' && a.id === 'customModal')) {
-                const depth = (history.state ? history.state.depth : 0) + 1;
-                activityStack.push({ type: 'modal', id: 'customModal' });
-                history.pushState({ depth: depth, type: 'modal', id: 'customModal' }, "");
+            const existingIdx = activityStack.findIndex(a => a.type === 'modal' && a.id === 'customModal');
+            if (existingIdx !== -1) {
+                activityStack.splice(existingIdx, 1);
             }
-            modal.classList.remove('hidden');
+            pushActivity({ type: 'modal', id: 'customModal' });
         }
 
-        window.closeCustomModal = (triggerHistoryBack = true) => {
+        window.closeCustomModal = (fromPopState = false) => {
             const modal = document.getElementById('customModal');
             if (!modal) return;
             modal.classList.add('hidden');
@@ -1085,10 +1137,14 @@
             if (idx !== -1) {
                 const isTop = idx === activityStack.length - 1;
                 activityStack.splice(idx, 1);
-                if (triggerHistoryBack && isTop) {
-                    isBackProcessing = true;
+                syncNavigationUI();
+
+                if (!fromPopState && isTop) {
+                    ignoreNextPopState = true;
                     history.back();
                 }
+            } else {
+                syncNavigationUI();
             }
         };
 
@@ -2905,13 +2961,7 @@
 
                 resetForm();
                 await fetchBiodata();
-
-                if (!activityStack.some(act => act.type === 'tab' && act.name === 'input')) {
-                    const depth = (history.state ? history.state.depth : 0) + 1;
-                    activityStack.push({ type: 'tab', name: 'input' });
-                    history.pushState({ depth: depth, type: 'tab', name: 'input' }, "");
-                }
-                switchTab('input', false);
+                syncNavigationUI();
 
                 hideSaveLoading();
                 showModal({ type: 'success', title: 'Berhasil', message: successMsg });
@@ -3168,13 +3218,6 @@
             if (formTitle) formTitle.innerHTML = `<span>✏️</span> Edit Data Biodata`;
             if (btnSubmit) btnSubmit.textContent = 'Simpan Perubahan';
             if (btnCancelEdit) btnCancelEdit.classList.remove('hidden');
-
-            // Pastikan tab 'daftar' ada di stack sebelum membuka 'input' agar kembali ke Direktori
-            if (!activityStack.some(act => act.type === 'tab' && act.name === 'daftar')) {
-                const depth = (history.state ? history.state.depth : 0) + 1;
-                activityStack.push({ type: 'tab', name: 'daftar' });
-                history.pushState({ depth: depth, type: 'tab', name: 'daftar' }, "");
-            }
 
             switchTab('input');
         };
