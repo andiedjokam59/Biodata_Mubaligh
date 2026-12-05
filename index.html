@@ -1832,9 +1832,7 @@
             const yearsSet = new Set();
             dataList.forEach(d => {
                 const yrMulai = getYear(d.tanggal_mulai_tugas);
-                const yrSelesai = getYear(d.tanggal_selesai_tugas);
                 if (yrMulai) yearsSet.add(yrMulai);
-                if (yrSelesai) yearsSet.add(yrSelesai);
             });
             const yearList = [...yearsSet].sort((a, b) => b - a);
 
@@ -1959,8 +1957,7 @@
                 let matchTahun = true;
                 if (selectedExpTahun) {
                     const yrMulai = getYear(item.tanggal_mulai_tugas);
-                    const yrSelesai = getYear(item.tanggal_selesai_tugas);
-                    matchTahun = String(yrMulai) === String(selectedExpTahun) || String(yrSelesai) === String(selectedExpTahun);
+                    matchTahun = String(yrMulai) === String(selectedExpTahun);
                 }
                 let matchDesa = true;
                 if (selectedExpDesa) {
